@@ -77,6 +77,8 @@ def build_suite_report(benchmarks_dir: Path, out_dir: Path, title: str) -> None:
             wall_m = sum(x["wall_m"] for x in grp) / n
             turns = sum(x["turns"] for x in grp) / n
             out_k = sum(x["out"] for x in grp) / n / 1000.0
+            reas_k = sum(x["reas"] for x in grp) / n / 1000.0
+            reas_est = any(x.get("reas_source") == "estimated" and x["reas"] > 0 for x in grp)
             cat_pcts: dict[str, float] = {}
             cat_totals: dict[str, list[float]] = defaultdict(list)
             for x in grp:
@@ -98,6 +100,8 @@ def build_suite_report(benchmarks_dir: Path, out_dir: Path, title: str) -> None:
                 "wall_m": wall_m,
                 "turns": turns,
                 "out_k": out_k,
+                "reas_k": reas_k,
+                "reas_est": reas_est,
                 "cat_pcts": cat_pcts,
             }
 
@@ -114,6 +118,9 @@ def build_suite_report(benchmarks_dir: Path, out_dir: Path, title: str) -> None:
         total_stalled = sum(c["stalled"] for c in present)
         avg_wall = sum(c["wall_m"] for c in present) / len(present)
         avg_turns = sum(c["turns"] for c in present) / len(present)
+        avg_out_k = sum(c["out_k"] for c in present) / len(present)
+        avg_reas_k = sum(c["reas_k"] for c in present) / len(present)
+        reas_est = any(c["reas_est"] for c in present)
         leaderboard.append(
             {
                 "prefix": prefix,
@@ -127,9 +134,13 @@ def build_suite_report(benchmarks_dir: Path, out_dir: Path, title: str) -> None:
                 "stalled": total_stalled,
                 "avg_wall": avg_wall,
                 "avg_turns": avg_turns,
+                "avg_out_k": avg_out_k,
+                "avg_reas_k": avg_reas_k,
+                "reas_est": reas_est,
             }
         )
     leaderboard.sort(key=lambda x: (-x["covered"], -x["comp_pct"], x["avg_wall"]))
+    has_estimated_reas = any(r["reas_est"] and r["avg_reas_k"] > 0 for r in leaderboard)
 
     # Markdown output
     md = [
@@ -137,12 +148,19 @@ def build_suite_report(benchmarks_dir: Path, out_dir: Path, title: str) -> None:
         "",
         f"Benchmarks included: {', '.join(f'`{b}` ({bench_data[b][1]} tests)' for b in bench_names)}",
         "",
+    ]
+    if has_estimated_reas:
+        md += [
+            "> *Note: Reasoning token values prefixed with `~` are auto-estimated from JSONL thinking blocks when the inference backend omits `usage.reasoning`.*",
+            "",
+        ]
+    md += [
         "## Cross-Benchmark Leaderboard",
         "",
         "| Model | Ctx | Tier | Coverage | Composite % | "
         + " | ".join(f"`{b}`" for b in bench_names)
-        + " | Clean % | Stalls | Avg Wall | Avg Turns |",
-        "|---|---:|---|---:|---:|" + "---:|" * len(bench_names) + "---:|---:|---:|---:|",
+        + " | Clean % | Stalls | Avg Wall | Avg Turns | Avg Out / Reas |",
+        "|---|---:|---|---:|---:|" + "---:|" * len(bench_names) + "---:|---:|---:|---:|---:|",
     ]
     for row in leaderboard:
         p, t = row["prefix"], row["tier"]
@@ -153,10 +171,11 @@ def build_suite_report(benchmarks_dir: Path, out_dir: Path, title: str) -> None:
                 bcols.append("—")
             else:
                 bcols.append(f"**{c['pct']:.1f}%** ({c['mean']:.1f}/{c['max']}, n={c['n']})")
+        rp = "~" if row["reas_est"] else ""
         md.append(
             f"| `{p}` | {row['ctx_label']} | `{t}` | {row['covered']}/{row['total_benches']} | **{row['comp_pct']:.1f}%** | "
             + " | ".join(bcols)
-            + f" | {row['clean_pct']:.0f}% | {row['stalled']} | {row['avg_wall']:.1f}m | {row['avg_turns']:.1f} |"
+            + f" | {row['clean_pct']:.0f}% | {row['stalled']} | {row['avg_wall']:.1f}m | {row['avg_turns']:.1f} | {row['avg_out_k']:.0f}k / {rp}{row['avg_reas_k']:.0f}k |"
         )
 
     for bname in bench_names:
@@ -212,16 +231,24 @@ def build_suite_report(benchmarks_dir: Path, out_dir: Path, title: str) -> None:
                     f'<td class="num"><strong>{c["pct"]:.1f}%</strong> '
                     f'<span class="muted">({c["mean"]:.1f}/{c["max"]})</span></td>'
                 )
+        rp = "~" if r["reas_est"] else ""
         trs.append(
             f'<tr><td><span class="pill" style="border-color:{cmap[p]};color:{cmap[p]}">{html.escape(p)}</span></td>'
             f'<td class="num muted">{html.escape(r["ctx_label"])}</td>'
             f'<td><strong>{html.escape(t)}</strong></td><td class="num">{r["covered"]}/{r["total_benches"]}</td>'
             f'<td class="num"><strong>{r["comp_pct"]:.1f}%</strong></td>{"".join(btds)}'
             f'<td class="num">{r["clean_pct"]:.0f}%</td><td class="num">{r["stalled"]}</td>'
-            f'<td class="num">{r["avg_wall"]:.1f}m</td><td class="num">{r["avg_turns"]:.1f}</td></tr>'
+            f'<td class="num">{r["avg_wall"]:.1f}m</td><td class="num">{r["avg_turns"]:.1f}</td>'
+            f'<td class="num">{r["avg_out_k"]:.0f}k / {rp}{r["avg_reas_k"]:.0f}k</td></tr>'
         )
 
     bths = "".join(f'<th class="num">{html.escape(b)}</th>' for b in bench_names)
+    est_note_html = (
+        '<p class="muted" style="font-size:0.84rem;margin-top:4px">'
+        '<code>~</code> Reasoning tokens auto-estimated from JSONL thinking blocks when backend omits <code>usage.reasoning</code>.</p>'
+        if has_estimated_reas
+        else ""
+    )
     html_doc = f"""<!DOCTYPE html>
 <html lang="en"><head><meta charset="UTF-8"><title>{html.escape(title)}</title>
 <style>
@@ -239,11 +266,12 @@ def build_suite_report(benchmarks_dir: Path, out_dir: Path, title: str) -> None:
 </style></head><body><div class="wrap">
 <h1>{html.escape(title)}</h1>
 <p class="muted">Benchmarks: {", ".join(html.escape(b) for b in bench_names)}</p>
+{est_note_html}
 <div class="panel"><h3>Composite Score Leaderboard</h3>{"".join(bars)}</div>
 <h2>Cross-Benchmark Comparison</h2>
 <div class="panel"><table><thead><tr>
   <th>Model</th><th class="num">Ctx</th><th>Tier</th><th class="num">Cov</th><th class="num">Composite</th>{bths}
-  <th class="num">Clean</th><th class="num">Stalls</th><th class="num">Avg Wall</th><th class="num">Avg Turns</th>
+  <th class="num">Clean</th><th class="num">Stalls</th><th class="num">Avg Wall</th><th class="num">Avg Turns</th><th class="num">Avg Out/Reas</th>
 </tr></thead><tbody>{"".join(trs)}</tbody></table></div>
 </div></body></html>"""
 

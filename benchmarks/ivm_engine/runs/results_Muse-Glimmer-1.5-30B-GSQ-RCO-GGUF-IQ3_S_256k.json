@@ -1,0 +1,1439 @@
+{
+  "prefix": "Muse-Glimmer-1.5-30B-GSQ-RCO-GGUF-IQ3_S_256k",
+  "model_alias": "ISTA-DASLab/Muse-Glimmer-1.5-30B-GSQ-RCO-GGUF:IQ3_S",
+  "n_ctx": 262144,
+  "ctx_label": "256K",
+  "prompt": "/home/aaron/llm_tests/benchmarks/ivm_engine/prompt.md",
+  "grader": "/home/aaron/llm_tests/benchmarks/ivm_engine/grader.py",
+  "seed_dir": null,
+  "strata_props": {
+    "model_alias": "ISTA-DASLab/Muse-Glimmer-1.5-30B-GSQ-RCO-GGUF:IQ3_S",
+    "model_path": "/home/aaron/.cache/huggingface/hub/models--ISTA-DASLab--Muse-Glimmer-1.5-30B-GSQ-RCO-GGUF/snapshots/910b6e20c9764098ef08b708df2e2be98a3c8394/Muse-Glimmer-1.5-30B-GSQ-RCO-IQ3_S.gguf",
+    "build_info": "b13675-122db2b14",
+    "total_slots": 1,
+    "default_generation_settings": {
+      "params": {
+        "seed": 4294967295,
+        "temperature": 1.0,
+        "dynatemp_range": 0.0,
+        "dynatemp_exponent": 1.0,
+        "top_k": 64,
+        "top_p": 0.949999988079071,
+        "min_p": 0.05000000074505806,
+        "top_n_sigma": -1.0,
+        "xtc_probability": 0.0,
+        "xtc_threshold": 0.10000000149011612,
+        "typical_p": 1.0,
+        "repeat_last_n": 64,
+        "repeat_penalty": 1.0,
+        "presence_penalty": 0.0,
+        "frequency_penalty": 0.0,
+        "dry_multiplier": 0.0,
+        "dry_base": 1.75,
+        "dry_allowed_length": 2,
+        "dry_penalty_last_n": 64,
+        "mirostat": 0,
+        "mirostat_tau": 5.0,
+        "mirostat_eta": 0.10000000149011612,
+        "adaptive_target": -1.0,
+        "adaptive_decay": 0.8999999761581421,
+        "max_tokens": -1,
+        "n_predict": -1,
+        "n_keep": 0,
+        "n_discard": 0,
+        "ignore_eos": false,
+        "stream": false,
+        "n_probs": 0,
+        "min_keep": 0,
+        "chat_format": "Content-only",
+        "reasoning_format": "none",
+        "reasoning_in_content": false,
+        "generation_prompt": "",
+        "samplers": [
+          "penalties",
+          "dry",
+          "top_n_sigma",
+          "top_k",
+          "typ_p",
+          "top_p",
+          "min_p",
+          "xtc",
+          "temperature"
+        ],
+        "speculative.types": "none",
+        "timings_per_token": false,
+        "post_sampling_probs": false,
+        "backend_sampling": false,
+        "lora": []
+      },
+      "n_ctx": 262144
+    },
+    "chat_template_caps": {
+      "supports_object_arguments": true,
+      "supports_parallel_tool_calls": true,
+      "supports_preserve_reasoning": true,
+      "supports_reasoning_effort": true,
+      "supports_string_content": true,
+      "supports_system_role": true,
+      "supports_tool_calls": true,
+      "supports_tools": true,
+      "supports_typed_content": true,
+      "reasoning_effort_levels": [
+        "low",
+        "medium",
+        "high",
+        "xhigh"
+      ],
+      "reasoning_effort_rejected": [
+        "minimal",
+        "max"
+      ]
+    }
+  },
+  "runs": {
+    "Muse-Glimmer-1.5-30B-GSQ-RCO-GGUF-IQ3_S_256k-medium/run-1": {
+      "tag": "Muse-Glimmer-1.5-30B-GSQ-RCO-GGUF-IQ3_S_256k-medium/run-1",
+      "model_prefix": "Muse-Glimmer-1.5-30B-GSQ-RCO-GGUF-IQ3_S_256k",
+      "thinking_level": "medium",
+      "run_idx": 1,
+      "run_dir": "/home/aaron/llm_tests/benchmarks/ivm_engine/runs/Muse-Glimmer-1.5-30B-GSQ-RCO-GGUF-IQ3_S_256k-medium/run-1",
+      "skipped": false,
+      "returncode": 0,
+      "timed_out": false,
+      "stalled": false,
+      "stall_idle_sec": 0.0,
+      "stall_timeout_sec": 1200,
+      "hit_max_turns": false,
+      "timeout_limit_sec": 5400,
+      "max_turns_limit": 150,
+      "max_child_ram_mb": 8192,
+      "ram_watchdog_kills": [],
+      "wall_sec": 408.93,
+      "stdout_tail": "each view maintains its materialized bag as `key \u2192 (multiplicity, representative row)` and processes only net per-batch deltas (changed-PK tracking, so `apply_batch` is `O(\u0394)`, not `O(N)`).\n- **Type-safe canonical keys**: `bool` wrapped separately from numerics; `int`/`float` share numeric equality (`1 == 1.0`, `-0.0 == 0.0`).\n- **Joins**: hash indexes on join keys; sequential left-then-right delta application (with a phase flag for self-joins); `match_count` tracking for semi/anti and left-join NULL-padding flips.\n- **Aggregate**: per-group state with lazy-deletion min/max heaps, counts/sums for SUM/AVG/COUNT.\n- **Window / top_k**: per-partition recompute only for affected partitions; top_k uses a sorted-list insert + first-`k` scan, giving `O(log N + k)` promotion on #1 deletion.\n- **Recursive union**: DRed \u2014 over-delete the downstream subgraph of deleted base/edge facts (via derivation-support indexes), then re-derive only over-deleted rows whose remaining supports are still valid.\n",
+      "stderr_tail": "",
+      "files_created": [
+        "2026-12-23T21-15-12-784Z_01a2a4c2-160f-76cf-bdac-ce22064ce867.jsonl",
+        "ivm_engine.py",
+        "test_ivm_engine.py"
+      ],
+      "metrics": {
+        "session_file": "2026-12-23T21-15-12-784Z_01a2a4c2-160f-76cf-bdac-ce22064ce867.jsonl",
+        "provider": "llama-server=http://127.0.0.1:9931",
+        "model_id": "ISTA-DASLab/Muse-Glimmer-1.5-30B-GSQ-RCO-GGUF:IQ3_S",
+        "thinking_level_recorded": "medium",
+        "assistant_turns": 20,
+        "tool_calls": 19,
+        "tool_call_counts": {
+          "write": 2,
+          "bash": 10,
+          "read": 2,
+          "edit": 5
+        },
+        "compactions": 0,
+        "input_tokens": 11330,
+        "output_tokens": 34294,
+        "reasoning_tokens": 0,
+        "cache_read_tokens": 694230,
+        "cache_write_tokens": 0,
+        "total_tokens": 739854,
+        "peak_context_tokens": 45025,
+        "max_turn_reasoning_tokens": 0,
+        "sum_llm_duration_ms": 393413,
+        "stop_reasons": [
+          "toolUse",
+          "toolUse",
+          "toolUse",
+          "toolUse",
+          "toolUse",
+          "toolUse",
+          "toolUse",
+          "toolUse",
+          "toolUse",
+          "toolUse",
+          "toolUse",
+          "toolUse",
+          "toolUse",
+          "toolUse",
+          "toolUse",
+          "toolUse",
+          "toolUse",
+          "toolUse",
+          "toolUse",
+          "stop"
+        ],
+        "errors": []
+      },
+      "grade": {
+        "target": "/home/aaron/llm_tests/benchmarks/ivm_engine/runs/Muse-Glimmer-1.5-30B-GSQ-RCO-GGUF-IQ3_S_256k-medium/run-1",
+        "label": "run-1",
+        "load_error": null,
+        "total": 56,
+        "passed": 56,
+        "failed": 0,
+        "errors": 0,
+        "duration_sec": 9.992,
+        "categories": {
+          "Tier1: Core": {
+            "passed": 13,
+            "total": 13,
+            "failed": 0,
+            "errors": 0
+          },
+          "Tier2: Adversarial": {
+            "passed": 18,
+            "total": 18,
+            "failed": 0,
+            "errors": 0
+          },
+          "Tier3: Differential Fuzz": {
+            "passed": 14,
+            "total": 14,
+            "failed": 0,
+            "errors": 0
+          },
+          "Tier4: Scale Cliffs": {
+            "passed": 11,
+            "total": 11,
+            "failed": 0,
+            "errors": 0
+          }
+        },
+        "failures": []
+      }
+    },
+    "Muse-Glimmer-1.5-30B-GSQ-RCO-GGUF-IQ3_S_256k-high/run-1": {
+      "tag": "Muse-Glimmer-1.5-30B-GSQ-RCO-GGUF-IQ3_S_256k-high/run-1",
+      "model_prefix": "Muse-Glimmer-1.5-30B-GSQ-RCO-GGUF-IQ3_S_256k",
+      "thinking_level": "high",
+      "run_idx": 1,
+      "run_dir": "/home/aaron/llm_tests/benchmarks/ivm_engine/runs/Muse-Glimmer-1.5-30B-GSQ-RCO-GGUF-IQ3_S_256k-high/run-1",
+      "skipped": false,
+      "returncode": 0,
+      "timed_out": false,
+      "stalled": false,
+      "stall_idle_sec": 0.0,
+      "stall_timeout_sec": 1200,
+      "hit_max_turns": false,
+      "timeout_limit_sec": 5400,
+      "max_turns_limit": 150,
+      "max_child_ram_mb": 8192,
+      "ram_watchdog_kills": [],
+      "wall_sec": 803.01,
+      "stdout_tail": "istinct: source multiplicity counters with 0\u2194positive transitions.\n  - Window/Top-K: per-partition sorted lists (binary-search insert/remove, C-level list shifts); only the touched partition is recomputed. Top-K #1 deletions promote #11 in O(log N) search.\n  - `recursive_union`: true DRed \u2014 deletions over-delete the affected downstream subgraph using the *old* graph, then re-derive from remaining base facts using the *final* step graph, correctly retracting self-supporting cycles (`A\u2194B`) while preserving alternate paths.\n- **Performance:** lazy copy-on-write simulation + touched-PK-only diffing made the scale suite drop from 58s to 6.4s (50k-row filter/project/distinct + MIN/MAX, 30k-row joins, 30k-row Top-K with 200 #1 deletions, 20k-row window across 500 partitions, 2000-node recursive chain all pass comfortably).\n\nSpot checks beyond the suite confirmed both-sides-of-join batches, self-joins, multi-column join keys, arithmetic recursive projections, and `k=0` Top-K behave correctly.\n",
+      "stderr_tail": "",
+      "files_created": [
+        "2026-12-23T21-22-11-781Z_01a2a4c8-7ac4-7376-9b67-af007cc808f1.jsonl",
+        "ivm_engine.py",
+        "test_ivm_engine.py"
+      ],
+      "metrics": {
+        "session_file": "2026-12-23T21-22-11-781Z_01a2a4c8-7ac4-7376-9b67-af007cc808f1.jsonl",
+        "provider": "llama-server=http://127.0.0.1:9931",
+        "model_id": "ISTA-DASLab/Muse-Glimmer-1.5-30B-GSQ-RCO-GGUF:IQ3_S",
+        "thinking_level_recorded": "high",
+        "assistant_turns": 39,
+        "tool_calls": 39,
+        "tool_call_counts": {
+          "bash": 28,
+          "write": 2,
+          "edit": 5,
+          "read": 4
+        },
+        "compactions": 0,
+        "input_tokens": 18205,
+        "output_tokens": 60050,
+        "reasoning_tokens": 0,
+        "cache_read_tokens": 2232392,
+        "cache_write_tokens": 0,
+        "total_tokens": 2310647,
+        "peak_context_tokens": 77612,
+        "max_turn_reasoning_tokens": 0,
+        "sum_llm_duration_ms": 716525,
+        "stop_reasons": [
+          "toolUse",
+          "toolUse",
+          "toolUse",
+          "toolUse",
+          "toolUse",
+          "toolUse",
+          "toolUse",
+          "toolUse",
+          "toolUse",
+          "toolUse",
+          "toolUse",
+          "toolUse",
+          "toolUse",
+          "toolUse",
+          "toolUse",
+          "toolUse",
+          "toolUse",
+          "toolUse",
+          "toolUse",
+          "toolUse",
+          "toolUse",
+          "toolUse",
+          "toolUse",
+          "toolUse",
+          "toolUse",
+          "toolUse",
+          "toolUse",
+          "toolUse",
+          "toolUse",
+          "toolUse",
+          "toolUse",
+          "toolUse",
+          "toolUse",
+          "toolUse",
+          "toolUse",
+          "toolUse",
+          "toolUse",
+          "toolUse",
+          "stop"
+        ],
+        "errors": []
+      },
+      "grade": {
+        "target": "/home/aaron/llm_tests/benchmarks/ivm_engine/runs/Muse-Glimmer-1.5-30B-GSQ-RCO-GGUF-IQ3_S_256k-high/run-1",
+        "label": "run-1",
+        "load_error": null,
+        "total": 56,
+        "passed": 55,
+        "failed": 0,
+        "errors": 1,
+        "duration_sec": 9.185,
+        "categories": {
+          "Tier1: Core": {
+            "passed": 12,
+            "total": 13,
+            "failed": 0,
+            "errors": 1
+          },
+          "Tier2: Adversarial": {
+            "passed": 18,
+            "total": 18,
+            "failed": 0,
+            "errors": 0
+          },
+          "Tier3: Differential Fuzz": {
+            "passed": 14,
+            "total": 14,
+            "failed": 0,
+            "errors": 0
+          },
+          "Tier4: Scale Cliffs": {
+            "passed": 11,
+            "total": 11,
+            "failed": 0,
+            "errors": 0
+          }
+        },
+        "failures": [
+          {
+            "category": "Tier1: Core",
+            "test": "test_09_having_threshold_crossing",
+            "kind": "ERROR",
+            "traceback": "Traceback (most recent call last):\n  File \"/home/aaron/llm_tests/benchmarks/ivm_engine/grader.py\", line 775, in test_09_having_threshold_crossing\n    eng.apply_batch([\n    ~~~~~~~~~~~~~~~^^\n        (\"insert\", \"orders\", {\"id\": 1, \"cust\": \"c1\", \"amt\": 60}),\n        ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^\n        (\"insert\", \"orders\", {\"id\": 2, \"cust\": \"c2\", \"amt\": 120}),\n        ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^\n    ])\n    ^^\n  File \"/home/aaron/llm_tests/benchmarks/ivm_engine/runs/Muse-Glimmer-1.5-30B-GSQ-RCO-GGUF-IQ3_S_256k-high/run-1/ivm_engine.py\", line 1706, in apply_batch\n    delta = node.process(relevant)\n  File \"/home/aaron/llm_tests/benchmarks/ivm_engine/runs/Muse-Glimmer-1.5-30B-GSQ-RCO-GGUF-IQ3_S_256k-high/run-1/ivm_engine.py\", line 986, in process\n    self._agg_process_delta(source_deltas.get(self.sources[0], {}), delta)\n    ~~~~~~~~~~~~~~~~~~~~~~~^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^\n  File \"/home/aaron/llm_tests/benchmarks/ivm_engine/runs/Muse-Glimmer-1.5-30B-GSQ-RCO-GGUF-IQ3_S_256k-high/run-1/ivm_engine.py\", line 1146, in _agg_process_delta\n    state[\"total\"] += w\nTypeError: unsupported operand type(s) for +=: 'dict' and 'int'\n"
+          }
+        ]
+      }
+    },
+    "Muse-Glimmer-1.5-30B-GSQ-RCO-GGUF-IQ3_S_256k-xhigh/run-1": {
+      "tag": "Muse-Glimmer-1.5-30B-GSQ-RCO-GGUF-IQ3_S_256k-xhigh/run-1",
+      "model_prefix": "Muse-Glimmer-1.5-30B-GSQ-RCO-GGUF-IQ3_S_256k",
+      "thinking_level": "xhigh",
+      "run_idx": 1,
+      "run_dir": "/home/aaron/llm_tests/benchmarks/ivm_engine/runs/Muse-Glimmer-1.5-30B-GSQ-RCO-GGUF-IQ3_S_256k-xhigh/run-1",
+      "skipped": false,
+      "returncode": 0,
+      "timed_out": false,
+      "stalled": false,
+      "stall_idle_sec": 0.0,
+      "stall_timeout_sec": 1200,
+      "hit_max_turns": false,
+      "timeout_limit_sec": 5400,
+      "max_turns_limit": 150,
+      "max_child_ram_mb": 8192,
+      "ram_watchdog_kills": [],
+      "wall_sec": 1076.72,
+      "stdout_tail": "y\n- diamond-DAG coalesced, topologically-ordered subscriptions; atomic rollback; intra-batch net-zero; defensive copying; drop-dependency errors\n- randomized differential oracle test against a naive recomputation oracle across all 9 operators\n- scale benchmarks: 50k filter/project/distinct, 50k global MIN/MAX, 30k joins, 30k Top-K, 20k window/500 partitions, 2,000-node recursive graph\n\n**Key design decisions**\n- Two-phase propagation: compute all view deltas in creation/topological order from pre-batch source bags and private auxiliary state, then apply bags once \u2014 giving atomic, coalesced, net-batch semantics.\n- Incremental auxiliary state per operator: join key indexes, aggregate per-group counts/sums/sorted distinct-value lists for MIN/MAX, per-partition sorted lists for window/Top-K, shadow multiplicities for `distinct`, and DRed over-delete + re-derive for `recursive_union`.\n- Canonical row signatures distinguishing `bool` from numeric while unifying `1 == 1.0` and `-0.0 == 0.0`.\n",
+      "stderr_tail": "",
+      "files_created": [
+        "2026-12-23T21-35-44-078Z_01a2a4d4-dfcd-77e3-90b7-f05c16e933ac.jsonl",
+        "ivm_engine.py",
+        "test_ivm_engine.py"
+      ],
+      "metrics": {
+        "session_file": "2026-12-23T21-35-44-078Z_01a2a4d4-dfcd-77e3-90b7-f05c16e933ac.jsonl",
+        "provider": "llama-server=http://127.0.0.1:9931",
+        "model_id": "ISTA-DASLab/Muse-Glimmer-1.5-30B-GSQ-RCO-GGUF:IQ3_S",
+        "thinking_level_recorded": "xhigh",
+        "assistant_turns": 42,
+        "tool_calls": 41,
+        "tool_call_counts": {
+          "bash": 30,
+          "write": 2,
+          "edit": 6,
+          "read": 3
+        },
+        "compactions": 0,
+        "input_tokens": 44172,
+        "output_tokens": 80554,
+        "reasoning_tokens": 0,
+        "cache_read_tokens": 2878635,
+        "cache_write_tokens": 0,
+        "total_tokens": 3003361,
+        "peak_context_tokens": 96448,
+        "max_turn_reasoning_tokens": 0,
+        "sum_llm_duration_ms": 1056057,
+        "stop_reasons": [
+          "toolUse",
+          "toolUse",
+          "toolUse",
+          "toolUse",
+          "toolUse",
+          "toolUse",
+          "toolUse",
+          "toolUse",
+          "toolUse",
+          "toolUse",
+          "toolUse",
+          "toolUse",
+          "toolUse",
+          "toolUse",
+          "toolUse",
+          "toolUse",
+          "toolUse",
+          "toolUse",
+          "toolUse",
+          "toolUse",
+          "toolUse",
+          "toolUse",
+          "toolUse",
+          "toolUse",
+          "toolUse",
+          "toolUse",
+          "toolUse",
+          "toolUse",
+          "toolUse",
+          "toolUse",
+          "toolUse",
+          "toolUse",
+          "toolUse",
+          "toolUse",
+          "toolUse",
+          "toolUse",
+          "toolUse",
+          "toolUse",
+          "toolUse",
+          "toolUse",
+          "toolUse",
+          "stop"
+        ],
+        "errors": []
+      },
+      "grade": {
+        "target": "/home/aaron/llm_tests/benchmarks/ivm_engine/runs/Muse-Glimmer-1.5-30B-GSQ-RCO-GGUF-IQ3_S_256k-xhigh/run-1",
+        "label": "run-1",
+        "load_error": null,
+        "total": 56,
+        "passed": 53,
+        "failed": 0,
+        "errors": 3,
+        "duration_sec": 4.729,
+        "categories": {
+          "Tier1: Core": {
+            "passed": 13,
+            "total": 13,
+            "failed": 0,
+            "errors": 0
+          },
+          "Tier2: Adversarial": {
+            "passed": 18,
+            "total": 18,
+            "failed": 0,
+            "errors": 0
+          },
+          "Tier3: Differential Fuzz": {
+            "passed": 11,
+            "total": 14,
+            "failed": 0,
+            "errors": 3
+          },
+          "Tier4: Scale Cliffs": {
+            "passed": 11,
+            "total": 11,
+            "failed": 0,
+            "errors": 0
+          }
+        },
+        "failures": [
+          {
+            "category": "Tier3: Differential Fuzz",
+            "test": "test_25_fuzz_filter_project_distinct",
+            "kind": "ERROR",
+            "traceback": "Traceback (most recent call last):\n  File \"/home/aaron/llm_tests/benchmarks/ivm_engine/grader.py\", line 1513, in test_25_fuzz_filter_project_distinct\n    eng.apply_batch(ops)\n    ~~~~~~~~~~~~~~~^^^^^\n  File \"/home/aaron/llm_tests/benchmarks/ivm_engine/runs/Muse-Glimmer-1.5-30B-GSQ-RCO-GGUF-IQ3_S_256k-xhigh/run-1/ivm_engine.py\", line 574, in apply_batch\n    callback(view_name, payload)\n    ~~~~~~~~^^^^^^^^^^^^^^^^^^^^\n  File \"/home/aaron/llm_tests/benchmarks/ivm_engine/grader.py\", line 1490, in _cb\n    sig = _row_signature(row, _cols)\n  File \"/home/aaron/llm_tests/benchmarks/ivm_engine/grader.py\", line 129, in _row_signature\n    v = row[c]\n        ~~~^^^\nKeyError: 'id'\n"
+          },
+          {
+            "category": "Tier3: Differential Fuzz",
+            "test": "test_30_fuzz_deep_chained_pipeline",
+            "kind": "ERROR",
+            "traceback": "Traceback (most recent call last):\n  File \"/home/aaron/llm_tests/benchmarks/ivm_engine/grader.py\", line 1642, in test_30_fuzz_deep_chained_pipeline\n    eng.apply_batch(ops)\n    ~~~~~~~~~~~~~~~^^^^^\n  File \"/home/aaron/llm_tests/benchmarks/ivm_engine/runs/Muse-Glimmer-1.5-30B-GSQ-RCO-GGUF-IQ3_S_256k-xhigh/run-1/ivm_engine.py\", line 574, in apply_batch\n    callback(view_name, payload)\n    ~~~~~~~~^^^^^^^^^^^^^^^^^^^^\n  File \"/home/aaron/llm_tests/benchmarks/ivm_engine/grader.py\", line 1490, in _cb\n    sig = _row_signature(row, _cols)\n  File \"/home/aaron/llm_tests/benchmarks/ivm_engine/grader.py\", line 129, in _row_signature\n    v = row[c]\n        ~~~^^^\nKeyError: 'id'\n"
+          },
+          {
+            "category": "Tier3: Differential Fuzz",
+            "test": "test_31_fuzz_diamond_dag_and_subscriber_reconstruction",
+            "kind": "ERROR",
+            "traceback": "Traceback (most recent call last):\n  File \"/home/aaron/llm_tests/benchmarks/ivm_engine/grader.py\", line 1664, in test_31_fuzz_diamond_dag_and_subscriber_reconstruction\n    eng.apply_batch(ops)\n    ~~~~~~~~~~~~~~~^^^^^\n  File \"/home/aaron/llm_tests/benchmarks/ivm_engine/runs/Muse-Glimmer-1.5-30B-GSQ-RCO-GGUF-IQ3_S_256k-xhigh/run-1/ivm_engine.py\", line 574, in apply_batch\n    callback(view_name, payload)\n    ~~~~~~~~^^^^^^^^^^^^^^^^^^^^\n  File \"/home/aaron/llm_tests/benchmarks/ivm_engine/grader.py\", line 1490, in _cb\n    sig = _row_signature(row, _cols)\n  File \"/home/aaron/llm_tests/benchmarks/ivm_engine/grader.py\", line 129, in _row_signature\n    v = row[c]\n        ~~~^^^\nKeyError: 'id'\n"
+          }
+        ]
+      }
+    },
+    "Muse-Glimmer-1.5-30B-GSQ-RCO-GGUF-IQ3_S_256k-medium/run-2": {
+      "tag": "Muse-Glimmer-1.5-30B-GSQ-RCO-GGUF-IQ3_S_256k-medium/run-2",
+      "model_prefix": "Muse-Glimmer-1.5-30B-GSQ-RCO-GGUF-IQ3_S_256k",
+      "thinking_level": "medium",
+      "run_idx": 2,
+      "run_dir": "/home/aaron/llm_tests/benchmarks/ivm_engine/runs/Muse-Glimmer-1.5-30B-GSQ-RCO-GGUF-IQ3_S_256k-medium/run-2",
+      "skipped": false,
+      "returncode": 0,
+      "timed_out": false,
+      "stalled": false,
+      "stall_idle_sec": 0.0,
+      "stall_timeout_sec": 1200,
+      "hit_max_turns": false,
+      "timeout_limit_sec": 5400,
+      "max_turns_limit": 150,
+      "max_child_ram_mb": 8192,
+      "ram_watchdog_kills": [],
+      "wall_sec": 374.86,
+      "stdout_tail": "**: `apply_batch` first simulates on copies (atomicity \u2014 only touched tables/PKs diffed), then computes net per-table deltas and propagates in view-creation (topological) order, so insert+update+delete of the same PK and two-sided join/diamond batches net out exactly once.\n- **Per-operator incremental state**: join key indexes with 0\u2194>0 crossing detection for left/semi/anti flips; per-group aggregate state with value-counters for MIN/MAX; per-partition sorted lists (binary-search insert) for window/top_k, recomputing only the affected partition / first-k.\n- **DRed for `recursive_union`**: over-delete the downstream closure of removed base/step facts (using the pre-batch step index), then re-derive only from boundary seeds using the post-batch index \u2014 handles self-supporting cycles where reference counting fails.\n- Fixed two real bugs found by testing: join propagation short-circuited when only one side changed, and emptying an aggregate group failed to retract its previous output row.\n",
+      "stderr_tail": "",
+      "files_created": [
+        "2026-12-24T14-46-53-262Z_01a2a884-ec4d-77ec-b152-993c898f768e.jsonl",
+        "ivm_engine.py",
+        "test_ivm_engine.py"
+      ],
+      "metrics": {
+        "session_file": "2026-12-24T14-46-53-262Z_01a2a884-ec4d-77ec-b152-993c898f768e.jsonl",
+        "provider": "llama-server=http://127.0.0.1:9931",
+        "model_id": "ISTA-DASLab/Muse-Glimmer-1.5-30B-GSQ-RCO-GGUF:IQ3_S",
+        "thinking_level_recorded": "medium",
+        "assistant_turns": 28,
+        "tool_calls": 27,
+        "tool_call_counts": {
+          "bash": 15,
+          "write": 2,
+          "edit": 8,
+          "read": 2
+        },
+        "compactions": 0,
+        "input_tokens": 12778,
+        "output_tokens": 32001,
+        "reasoning_tokens": 0,
+        "cache_read_tokens": 945291,
+        "cache_write_tokens": 0,
+        "total_tokens": 990070,
+        "peak_context_tokens": 44260,
+        "max_turn_reasoning_tokens": 0,
+        "sum_llm_duration_ms": 361317,
+        "stop_reasons": [
+          "toolUse",
+          "toolUse",
+          "toolUse",
+          "toolUse",
+          "toolUse",
+          "toolUse",
+          "toolUse",
+          "toolUse",
+          "toolUse",
+          "toolUse",
+          "toolUse",
+          "toolUse",
+          "toolUse",
+          "toolUse",
+          "toolUse",
+          "toolUse",
+          "toolUse",
+          "toolUse",
+          "toolUse",
+          "toolUse",
+          "toolUse",
+          "toolUse",
+          "toolUse",
+          "toolUse",
+          "toolUse",
+          "toolUse",
+          "toolUse",
+          "stop"
+        ],
+        "errors": []
+      },
+      "grade": {
+        "target": "/home/aaron/llm_tests/benchmarks/ivm_engine/runs/Muse-Glimmer-1.5-30B-GSQ-RCO-GGUF-IQ3_S_256k-medium/run-2",
+        "label": "run-2",
+        "load_error": null,
+        "total": 56,
+        "passed": 50,
+        "failed": 6,
+        "errors": 0,
+        "duration_sec": 15.064,
+        "categories": {
+          "Tier1: Core": {
+            "passed": 12,
+            "total": 13,
+            "failed": 1,
+            "errors": 0
+          },
+          "Tier2: Adversarial": {
+            "passed": 18,
+            "total": 18,
+            "failed": 0,
+            "errors": 0
+          },
+          "Tier3: Differential Fuzz": {
+            "passed": 11,
+            "total": 14,
+            "failed": 3,
+            "errors": 0
+          },
+          "Tier4: Scale Cliffs": {
+            "passed": 9,
+            "total": 11,
+            "failed": 2,
+            "errors": 0
+          }
+        },
+        "failures": [
+          {
+            "category": "Tier1: Core",
+            "test": "test_08_global_aggregate_empty_transitions",
+            "kind": "FAIL",
+            "traceback": "Traceback (most recent call last):\n  File \"/home/aaron/llm_tests/benchmarks/ivm_engine/grader.py\", line 759, in test_08_global_aggregate_empty_transitions\n    self.assertEqual(eng.query_view(\"g\"), [{\"cnt\": 0, \"cv\": 0, \"s\": None, \"mn\": None, \"mx\": None, \"av\": None}])\n    ~~~~~~~~~~~~~~~~^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^\nAssertionError: Lists differ: [] != [{'cnt': 0, 'cv': 0, 's': None, 'mn': None, 'mx': None, 'av': None}]\n\nSecond list contains 1 additional elements.\nFirst extra element 0:\n{'cnt': 0, 'cv': 0, 's': None, 'mn': None, 'mx': None, 'av': None}\n\n- []\n+ [{'av': None, 'cnt': 0, 'cv': 0, 'mn': None, 'mx': None, 's': None}]\n"
+          },
+          {
+            "category": "Tier3: Differential Fuzz",
+            "test": "test_29_fuzz_global_aggregate_with_emptying",
+            "kind": "FAIL",
+            "traceback": "Traceback (most recent call last):\n  File \"/home/aaron/llm_tests/benchmarks/ivm_engine/grader.py\", line 1618, in test_29_fuzz_global_aggregate_with_emptying\n    self.assertMatchesOracle(eng, oracle, step_label=f\"global b{b}\")\n    ~~~~~~~~~~~~~~~~~~~~~~~~^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^\n  File \"/home/aaron/llm_tests/benchmarks/ivm_engine/grader.py\", line 542, in assertMatchesOracle\n    self.assertBagEqual(act, exp, cols, f\"View '{v}' mismatch at {step_label}\")\n    ~~~~~~~~~~~~~~~~~~~^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^\n  File \"/home/aaron/llm_tests/benchmarks/ivm_engine/grader.py\", line 534, in assertBagEqual\n    self.assertEqual(ca, ce, msg or f\"Bag mismatch:\\nactual={actual[:8]}\\nexpected={expected[:8]}\")\n    ~~~~~~~~~~~~~~~~^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^\nAssertionError: Counter({((2, 1.0), (2, 1.0), (2, 10.0), (2, 10.0), (2, 10.0), (2, 10.0)): 1}) != Counter({((2, 0.0), (2, 0.0), (0, None), (0, None), (0, None), (0, None)): 1}) : View 'g_all' mismatch at global b4\n"
+          },
+          {
+            "category": "Tier3: Differential Fuzz",
+            "test": "test_34c_fuzz_recursive_union_cyclic_graph_dred",
+            "kind": "FAIL",
+            "traceback": "Traceback (most recent call last):\n  File \"/home/aaron/llm_tests/benchmarks/ivm_engine/grader.py\", line 1794, in test_34c_fuzz_recursive_union_cyclic_graph_dred\n    self.assertMatchesOracle(eng, oracle, step_label=f\"dred b{b}\")\n    ~~~~~~~~~~~~~~~~~~~~~~~~^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^\n  File \"/home/aaron/llm_tests/benchmarks/ivm_engine/grader.py\", line 542, in assertMatchesOracle\n    self.assertBagEqual(act, exp, cols, f\"View '{v}' mismatch at {step_label}\")\n    ~~~~~~~~~~~~~~~~~~~^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^\n  File \"/home/aaron/llm_tests/benchmarks/ivm_engine/grader.py\", line 534, in assertBagEqual\n    self.assertEqual(ca, ce, msg or f\"Bag mismatch:\\nactual={actual[:8]}\\nexpected={expected[:8]}\")\n    ~~~~~~~~~~~~~~~~^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^\nAssertionError: Count[26 chars]1, ((0, None), (0, None)): 1, ((2, 1.0), (2, 1[130 chars]: 1}) != Count[26 chars]1, ((2, 1.0), (2, 1.0)): 1, ((0, None), (0, No[205 chars]: 1}) : View 'tc' mismatch at dred b19\n"
+          },
+          {
+            "category": "Tier3: Differential Fuzz",
+            "test": "test_34e_fuzz_top_k_and_chained_recursive_window",
+            "kind": "FAIL",
+            "traceback": "Traceback (most recent call last):\n  File \"/home/aaron/llm_tests/benchmarks/ivm_engine/grader.py\", line 1862, in test_34e_fuzz_top_k_and_chained_recursive_window\n    self.assertMatchesOracle(eng, oracle, step_label=f\"combo b{b}\")\n    ~~~~~~~~~~~~~~~~~~~~~~~~^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^\n  File \"/home/aaron/llm_tests/benchmarks/ivm_engine/grader.py\", line 542, in assertMatchesOracle\n    self.assertBagEqual(act, exp, cols, f\"View '{v}' mismatch at {step_label}\")\n    ~~~~~~~~~~~~~~~~~~~^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^\n  File \"/home/aaron/llm_tests/benchmarks/ivm_engine/grader.py\", line 534, in assertBagEqual\n    self.assertEqual(ca, ce, msg or f\"Bag mismatch:\\nactual={actual[:8]}\\nexpected={expected[:8]}\")\n    ~~~~~~~~~~~~~~~~^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^\nAssertionError: Count[20 chars]((2, 5.0),): 1}) != Count[20 chars]((2, 3.0),): 1, ((2, 5.0),): 1, ((2, 6.0),): 1[13 chars]: 1}) : View 'reach' mismatch at combo b11\n"
+          },
+          {
+            "category": "Tier4: Scale Cliffs",
+            "test": "test_41_scale_50k_global_minmax_adversarial_deletes",
+            "kind": "FAIL",
+            "traceback": "Traceback (most recent call last):\n  File \"/home/aaron/llm_tests/benchmarks/ivm_engine/grader.py\", line 1995, in test_41_scale_50k_global_minmax_adversarial_deletes\n    self.assertLess(dt, 3.0, f\"50k global MIN/MAX 1000 extreme delete pairs too slow: {dt:.2f}s\")\n    ~~~~~~~~~~~~~~~^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^\nAssertionError: 6.679537112000048 not less than 3.0 : 50k global MIN/MAX 1000 extreme delete pairs too slow: 6.68s\n"
+          },
+          {
+            "category": "Tier4: Scale Cliffs",
+            "test": "test_43_scale_2000_node_cyclic_recursive_dred",
+            "kind": "FAIL",
+            "traceback": "Traceback (most recent call last):\n  File \"/home/aaron/llm_tests/benchmarks/ivm_engine/grader.py\", line 2046, in test_43_scale_2000_node_cyclic_recursive_dred\n    self.assertEqual(len(eng.query_view(\"reach\")), 2000)\n    ~~~~~~~~~~~~~~~~^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^\nAssertionError: 500 != 2000\n"
+          }
+        ]
+      }
+    },
+    "Muse-Glimmer-1.5-30B-GSQ-RCO-GGUF-IQ3_S_256k-high/run-2": {
+      "tag": "Muse-Glimmer-1.5-30B-GSQ-RCO-GGUF-IQ3_S_256k-high/run-2",
+      "model_prefix": "Muse-Glimmer-1.5-30B-GSQ-RCO-GGUF-IQ3_S_256k",
+      "thinking_level": "high",
+      "run_idx": 2,
+      "run_dir": "/home/aaron/llm_tests/benchmarks/ivm_engine/runs/Muse-Glimmer-1.5-30B-GSQ-RCO-GGUF-IQ3_S_256k-high/run-2",
+      "skipped": false,
+      "returncode": 0,
+      "timed_out": false,
+      "stalled": false,
+      "stall_idle_sec": 0.0,
+      "stall_timeout_sec": 1200,
+      "hit_max_turns": false,
+      "timeout_limit_sec": 5400,
+      "max_turns_limit": 150,
+      "max_child_ram_mb": 8192,
+      "ram_watchdog_kills": [],
+      "wall_sec": 700.68,
+      "stdout_tail": "a tracking, giving true $O(\\Delta)$ work (e.g. 500 delete+insert batches on a 50k-row table: ~4 ms).\n- **Joins:** old-vs-new contribution per affected join key, handling inner/left/semi/anti, NULL keys, self-joins, and both sides changing in one batch.\n- **`recursive_union` (DRed):** support sets + reverse pred/step indexes; over-delete unsupported facts (correctly retracting self-supporting cycles) then re-derive from remaining base facts.\n- **Window:** per-partition sorted lists recomputed only for touched partitions. **Top-K:** lazy-deletion heap per partition, so `#1` deletion promotes `#11` in $O(\\log N)$.\n\n### Coverage\n\nAll 9 operators, NULL predicate semantics, aggregate extremes, semi/anti joins, cyclic DRed with alternate paths, partitioned window functions, Top-K promotion, diamond-DAG coalesced subscriptions, atomic rollbacks, defensive copying, a randomized differential oracle across all 9 operators, and scale benchmarks (filter/project/distinct, Top-K, window, recursive).\n",
+      "stderr_tail": "",
+      "files_created": [
+        "2026-12-24T15-05-02-802Z_01a2a895-8c51-744c-8589-3da652e76228.jsonl",
+        "ivm_engine.py",
+        "test_ivm_engine.py"
+      ],
+      "metrics": {
+        "session_file": "2026-12-24T15-05-02-802Z_01a2a895-8c51-744c-8589-3da652e76228.jsonl",
+        "provider": "llama-server=http://127.0.0.1:9931",
+        "model_id": "ISTA-DASLab/Muse-Glimmer-1.5-30B-GSQ-RCO-GGUF:IQ3_S",
+        "thinking_level_recorded": "high",
+        "assistant_turns": 44,
+        "tool_calls": 44,
+        "tool_call_counts": {
+          "bash": 21,
+          "write": 2,
+          "edit": 13,
+          "read": 8
+        },
+        "compactions": 0,
+        "input_tokens": 19964,
+        "output_tokens": 57526,
+        "reasoning_tokens": 0,
+        "cache_read_tokens": 2463403,
+        "cache_write_tokens": 0,
+        "total_tokens": 2540893,
+        "peak_context_tokens": 76992,
+        "max_turn_reasoning_tokens": 0,
+        "sum_llm_duration_ms": 680602,
+        "stop_reasons": [
+          "toolUse",
+          "toolUse",
+          "toolUse",
+          "toolUse",
+          "toolUse",
+          "toolUse",
+          "toolUse",
+          "toolUse",
+          "toolUse",
+          "toolUse",
+          "toolUse",
+          "toolUse",
+          "toolUse",
+          "toolUse",
+          "toolUse",
+          "toolUse",
+          "toolUse",
+          "toolUse",
+          "toolUse",
+          "toolUse",
+          "toolUse",
+          "toolUse",
+          "toolUse",
+          "toolUse",
+          "toolUse",
+          "toolUse",
+          "toolUse",
+          "toolUse",
+          "toolUse",
+          "toolUse",
+          "toolUse",
+          "toolUse",
+          "toolUse",
+          "toolUse",
+          "toolUse",
+          "toolUse",
+          "toolUse",
+          "toolUse",
+          "toolUse",
+          "toolUse",
+          "toolUse",
+          "toolUse",
+          "toolUse",
+          "stop"
+        ],
+        "errors": []
+      },
+      "grade": {
+        "target": "/home/aaron/llm_tests/benchmarks/ivm_engine/runs/Muse-Glimmer-1.5-30B-GSQ-RCO-GGUF-IQ3_S_256k-high/run-2",
+        "label": "run-2",
+        "load_error": null,
+        "total": 56,
+        "passed": 50,
+        "failed": 3,
+        "errors": 3,
+        "duration_sec": 6.211,
+        "categories": {
+          "Tier1: Core": {
+            "passed": 13,
+            "total": 13,
+            "failed": 0,
+            "errors": 0
+          },
+          "Tier2: Adversarial": {
+            "passed": 17,
+            "total": 18,
+            "failed": 1,
+            "errors": 0
+          },
+          "Tier3: Differential Fuzz": {
+            "passed": 9,
+            "total": 14,
+            "failed": 2,
+            "errors": 3
+          },
+          "Tier4: Scale Cliffs": {
+            "passed": 11,
+            "total": 11,
+            "failed": 0,
+            "errors": 0
+          }
+        },
+        "failures": [
+          {
+            "category": "Tier2: Adversarial",
+            "test": "test_24b_recursive_dred_self_supporting_cycle_deletion",
+            "kind": "FAIL",
+            "traceback": "Traceback (most recent call last):\n  File \"/home/aaron/llm_tests/benchmarks/ivm_engine/grader.py\", line 1352, in test_24b_recursive_dred_self_supporting_cycle_deletion\n    self.assertMatchesOracle(eng, oracle, step_label=f\"dred_cycle {i}\")\n    ~~~~~~~~~~~~~~~~~~~~~~~~^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^\n  File \"/home/aaron/llm_tests/benchmarks/ivm_engine/grader.py\", line 542, in assertMatchesOracle\n    self.assertBagEqual(act, exp, cols, f\"View '{v}' mismatch at {step_label}\")\n    ~~~~~~~~~~~~~~~~~~~^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^\n  File \"/home/aaron/llm_tests/benchmarks/ivm_engine/grader.py\", line 534, in assertBagEqual\n    self.assertEqual(ca, ce, msg or f\"Bag mismatch:\\nactual={actual[:8]}\\nexpected={expected[:8]}\")\n    ~~~~~~~~~~~~~~~~^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^\nAssertionError: Counter({((3, 'B'),): 1, ((3, 'C'),): 1, ((3, 'D'),): 1}) != Counter() : View 'reach' mismatch at dred_cycle 1\n"
+          },
+          {
+            "category": "Tier3: Differential Fuzz",
+            "test": "test_34c_fuzz_recursive_union_cyclic_graph_dred",
+            "kind": "FAIL",
+            "traceback": "Traceback (most recent call last):\n  File \"/home/aaron/llm_tests/benchmarks/ivm_engine/grader.py\", line 1794, in test_34c_fuzz_recursive_union_cyclic_graph_dred\n    self.assertMatchesOracle(eng, oracle, step_label=f\"dred b{b}\")\n    ~~~~~~~~~~~~~~~~~~~~~~~~^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^\n  File \"/home/aaron/llm_tests/benchmarks/ivm_engine/grader.py\", line 542, in assertMatchesOracle\n    self.assertBagEqual(act, exp, cols, f\"View '{v}' mismatch at {step_label}\")\n    ~~~~~~~~~~~~~~~~~~~^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^\n  File \"/home/aaron/llm_tests/benchmarks/ivm_engine/grader.py\", line 534, in assertBagEqual\n    self.assertEqual(ca, ce, msg or f\"Bag mismatch:\\nactual={actual[:8]}\\nexpected={expected[:8]}\")\n    ~~~~~~~~~~~~~~~~^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^\nAssertionError: Count[29 chars]((2, 1.0), (2, 3.0)): 1, ((2, 1.0), (2, 5.0)):[101 chars]: 1}) != Count[29 chars]((2, 4.0), (2, 4.0)): 1, ((0, None), (0, None)[126 chars]: 1}) : View 'tc' mismatch at dred b8\n"
+          },
+          {
+            "category": "Tier3: Differential Fuzz",
+            "test": "test_34e_fuzz_top_k_and_chained_recursive_window",
+            "kind": "FAIL",
+            "traceback": "Traceback (most recent call last):\n  File \"/home/aaron/llm_tests/benchmarks/ivm_engine/grader.py\", line 1862, in test_34e_fuzz_top_k_and_chained_recursive_window\n    self.assertMatchesOracle(eng, oracle, step_label=f\"combo b{b}\")\n    ~~~~~~~~~~~~~~~~~~~~~~~~^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^\n  File \"/home/aaron/llm_tests/benchmarks/ivm_engine/grader.py\", line 542, in assertMatchesOracle\n    self.assertBagEqual(act, exp, cols, f\"View '{v}' mismatch at {step_label}\")\n    ~~~~~~~~~~~~~~~~~~~^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^\n  File \"/home/aaron/llm_tests/benchmarks/ivm_engine/grader.py\", line 534, in assertBagEqual\n    self.assertEqual(ca, ce, msg or f\"Bag mismatch:\\nactual={actual[:8]}\\nexpected={expected[:8]}\")\n    ~~~~~~~~~~~~~~~~^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^\nAssertionError: Counter({((2, 3.0),): 1, ((2, 4.0),): 1, ((2, 5.0),): 1}) != Counter({((2, 3.0),): 1, ((2, 4.0),): 1}) : View 'reach' mismatch at combo b2\n"
+          },
+          {
+            "category": "Tier3: Differential Fuzz",
+            "test": "test_25_fuzz_filter_project_distinct",
+            "kind": "ERROR",
+            "traceback": "Traceback (most recent call last):\n  File \"/home/aaron/llm_tests/benchmarks/ivm_engine/grader.py\", line 1513, in test_25_fuzz_filter_project_distinct\n    eng.apply_batch(ops)\n    ~~~~~~~~~~~~~~~^^^^^\n  File \"/home/aaron/llm_tests/benchmarks/ivm_engine/runs/Muse-Glimmer-1.5-30B-GSQ-RCO-GGUF-IQ3_S_256k-high/run-2/ivm_engine.py\", line 1717, in apply_batch\n    cb(vname, payload)\n    ~~^^^^^^^^^^^^^^^^\n  File \"/home/aaron/llm_tests/benchmarks/ivm_engine/grader.py\", line 1490, in _cb\n    sig = _row_signature(row, _cols)\n  File \"/home/aaron/llm_tests/benchmarks/ivm_engine/grader.py\", line 129, in _row_signature\n    v = row[c]\n        ~~~^^^\nKeyError: 'id'\n"
+          },
+          {
+            "category": "Tier3: Differential Fuzz",
+            "test": "test_30_fuzz_deep_chained_pipeline",
+            "kind": "ERROR",
+            "traceback": "Traceback (most recent call last):\n  File \"/home/aaron/llm_tests/benchmarks/ivm_engine/grader.py\", line 1642, in test_30_fuzz_deep_chained_pipeline\n    eng.apply_batch(ops)\n    ~~~~~~~~~~~~~~~^^^^^\n  File \"/home/aaron/llm_tests/benchmarks/ivm_engine/runs/Muse-Glimmer-1.5-30B-GSQ-RCO-GGUF-IQ3_S_256k-high/run-2/ivm_engine.py\", line 1717, in apply_batch\n    cb(vname, payload)\n    ~~^^^^^^^^^^^^^^^^\n  File \"/home/aaron/llm_tests/benchmarks/ivm_engine/grader.py\", line 1490, in _cb\n    sig = _row_signature(row, _cols)\n  File \"/home/aaron/llm_tests/benchmarks/ivm_engine/grader.py\", line 129, in _row_signature\n    v = row[c]\n        ~~~^^^\nKeyError: 'id'\n"
+          },
+          {
+            "category": "Tier3: Differential Fuzz",
+            "test": "test_31_fuzz_diamond_dag_and_subscriber_reconstruction",
+            "kind": "ERROR",
+            "traceback": "Traceback (most recent call last):\n  File \"/home/aaron/llm_tests/benchmarks/ivm_engine/grader.py\", line 1664, in test_31_fuzz_diamond_dag_and_subscriber_reconstruction\n    eng.apply_batch(ops)\n    ~~~~~~~~~~~~~~~^^^^^\n  File \"/home/aaron/llm_tests/benchmarks/ivm_engine/runs/Muse-Glimmer-1.5-30B-GSQ-RCO-GGUF-IQ3_S_256k-high/run-2/ivm_engine.py\", line 1717, in apply_batch\n    cb(vname, payload)\n    ~~^^^^^^^^^^^^^^^^\n  File \"/home/aaron/llm_tests/benchmarks/ivm_engine/grader.py\", line 1490, in _cb\n    sig = _row_signature(row, _cols)\n  File \"/home/aaron/llm_tests/benchmarks/ivm_engine/grader.py\", line 129, in _row_signature\n    v = row[c]\n        ~~~^^^\nKeyError: 'id'\n"
+          }
+        ]
+      }
+    },
+    "Muse-Glimmer-1.5-30B-GSQ-RCO-GGUF-IQ3_S_256k-high/run-3": {
+      "tag": "Muse-Glimmer-1.5-30B-GSQ-RCO-GGUF-IQ3_S_256k-high/run-3",
+      "model_prefix": "Muse-Glimmer-1.5-30B-GSQ-RCO-GGUF-IQ3_S_256k",
+      "thinking_level": "high",
+      "run_idx": 3,
+      "run_dir": "/home/aaron/llm_tests/benchmarks/ivm_engine/runs/Muse-Glimmer-1.5-30B-GSQ-RCO-GGUF-IQ3_S_256k-high/run-3",
+      "skipped": false,
+      "returncode": 0,
+      "timed_out": false,
+      "stalled": false,
+      "stall_idle_sec": 0.0,
+      "stall_timeout_sec": 1200,
+      "hit_max_turns": false,
+      "timeout_limit_sec": 5400,
+      "max_turns_limit": 150,
+      "max_child_ram_mb": 8192,
+      "ram_watchdog_kills": [],
+      "wall_sec": 880.99,
+      "stdout_tail": "- Type-safe canonical keys distinguishing `bool` from numbers while treating `1 == 1.0` and `-0.0 == 0.0`.\n  - Incremental operators with auxiliary indexes: join key indexes, distinct counts, aggregate lazy min/max heaps, per-partition window recomputation, and a bisect-based sorted structure for `top_k`.\n  - `recursive_union` uses DRed: over-delete downstream derivations on fact deletion, then re-derive still-supported rows, correctly retracting self-supporting cycles.\n  - Coalesced, once-per-batch subscriber notifications in upstream-before-downstream order, with defensive copies throughout.\n\n- **Coverage**\n  - All 9 operators, NULL semantics, semi/anti and self-joins, cyclic DRed deletions with alternate paths, partitioned windows, Top-K `#1`-deletion promotion, diamond-DAG notifications, atomic rollbacks, a randomized differential oracle across all 9 operators, and scale benchmarks (30k Top-K deletions, 50k aggregate extreme deletions, 20k-row windows, 2000-node recursive chains).\n",
+      "stderr_tail": "",
+      "files_created": [
+        "2026-12-24T15-16-49-788Z_01a2a8a0-55fb-7778-9658-bcf7cd17a9db.jsonl",
+        "ivm_engine.py",
+        "test_ivm_engine.py"
+      ],
+      "metrics": {
+        "session_file": "2026-12-24T15-16-49-788Z_01a2a8a0-55fb-7778-9658-bcf7cd17a9db.jsonl",
+        "provider": "llama-server=http://127.0.0.1:9931",
+        "model_id": "ISTA-DASLab/Muse-Glimmer-1.5-30B-GSQ-RCO-GGUF:IQ3_S",
+        "thinking_level_recorded": "high",
+        "assistant_turns": 35,
+        "tool_calls": 34,
+        "tool_call_counts": {
+          "bash": 22,
+          "write": 2,
+          "read": 3,
+          "edit": 7
+        },
+        "compactions": 0,
+        "input_tokens": 15923,
+        "output_tokens": 65333,
+        "reasoning_tokens": 0,
+        "cache_read_tokens": 1972610,
+        "cache_write_tokens": 0,
+        "total_tokens": 2053866,
+        "peak_context_tokens": 80705,
+        "max_turn_reasoning_tokens": 0,
+        "sum_llm_duration_ms": 843390,
+        "stop_reasons": [
+          "toolUse",
+          "toolUse",
+          "toolUse",
+          "toolUse",
+          "toolUse",
+          "toolUse",
+          "toolUse",
+          "toolUse",
+          "toolUse",
+          "toolUse",
+          "toolUse",
+          "toolUse",
+          "toolUse",
+          "toolUse",
+          "toolUse",
+          "toolUse",
+          "toolUse",
+          "toolUse",
+          "toolUse",
+          "toolUse",
+          "toolUse",
+          "toolUse",
+          "toolUse",
+          "toolUse",
+          "toolUse",
+          "toolUse",
+          "toolUse",
+          "toolUse",
+          "toolUse",
+          "toolUse",
+          "toolUse",
+          "toolUse",
+          "toolUse",
+          "toolUse",
+          "stop"
+        ],
+        "errors": []
+      },
+      "grade": {
+        "target": "/home/aaron/llm_tests/benchmarks/ivm_engine/runs/Muse-Glimmer-1.5-30B-GSQ-RCO-GGUF-IQ3_S_256k-high/run-3",
+        "label": "run-3",
+        "load_error": null,
+        "total": 56,
+        "passed": 52,
+        "failed": 1,
+        "errors": 3,
+        "duration_sec": 9.262,
+        "categories": {
+          "Tier1: Core": {
+            "passed": 12,
+            "total": 13,
+            "failed": 1,
+            "errors": 0
+          },
+          "Tier2: Adversarial": {
+            "passed": 18,
+            "total": 18,
+            "failed": 0,
+            "errors": 0
+          },
+          "Tier3: Differential Fuzz": {
+            "passed": 11,
+            "total": 14,
+            "failed": 0,
+            "errors": 3
+          },
+          "Tier4: Scale Cliffs": {
+            "passed": 11,
+            "total": 11,
+            "failed": 0,
+            "errors": 0
+          }
+        },
+        "failures": [
+          {
+            "category": "Tier1: Core",
+            "test": "test_10_union_all_and_late_view_materialization",
+            "kind": "FAIL",
+            "traceback": "Traceback (most recent call last):\n  File \"/home/aaron/llm_tests/benchmarks/ivm_engine/grader.py\", line 803, in test_10_union_all_and_late_view_materialization\n    self.assertBagEqual(\n    ~~~~~~~~~~~~~~~~~~~^\n        eng.query_view(\"u_agg\"),\n        ^^^^^^^^^^^^^^^^^^^^^^^^\n        [{\"v\": \"a\", \"cnt\": 3}, {\"v\": \"b\", \"cnt\": 1}],\n        ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^\n        [\"v\", \"cnt\"],\n        ^^^^^^^^^^^^^\n    )\n    ^\n  File \"/home/aaron/llm_tests/benchmarks/ivm_engine/grader.py\", line 534, in assertBagEqual\n    self.assertEqual(ca, ce, msg or f\"Bag mismatch:\\nactual={actual[:8]}\\nexpected={expected[:8]}\")\n    ~~~~~~~~~~~~~~~~^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^\nAssertionError: Counter({((3, 'a'), (2, 5.0)): 1, ((3, 'b'), (2, 1.0)): 1}) != Counter({((3, 'a'), (2, 3.0)): 1, ((3, 'b'), (2, 1.0)): 1}) : Bag mismatch:\nactual=[{'v': 'a', 'cnt': 5}, {'v': 'b', 'cnt': 1}]\nexpected=[{'v': 'a', 'cnt': 3}, {'v': 'b', 'cnt': 1}]\n"
+          },
+          {
+            "category": "Tier3: Differential Fuzz",
+            "test": "test_25_fuzz_filter_project_distinct",
+            "kind": "ERROR",
+            "traceback": "Traceback (most recent call last):\n  File \"/home/aaron/llm_tests/benchmarks/ivm_engine/grader.py\", line 1513, in test_25_fuzz_filter_project_distinct\n    eng.apply_batch(ops)\n    ~~~~~~~~~~~~~~~^^^^^\n  File \"/home/aaron/llm_tests/benchmarks/ivm_engine/runs/Muse-Glimmer-1.5-30B-GSQ-RCO-GGUF-IQ3_S_256k-high/run-3/ivm_engine.py\", line 1289, in apply_batch\n    cb(vname, payload)\n    ~~^^^^^^^^^^^^^^^^\n  File \"/home/aaron/llm_tests/benchmarks/ivm_engine/grader.py\", line 1490, in _cb\n    sig = _row_signature(row, _cols)\n  File \"/home/aaron/llm_tests/benchmarks/ivm_engine/grader.py\", line 129, in _row_signature\n    v = row[c]\n        ~~~^^^\nKeyError: 'id'\n"
+          },
+          {
+            "category": "Tier3: Differential Fuzz",
+            "test": "test_30_fuzz_deep_chained_pipeline",
+            "kind": "ERROR",
+            "traceback": "Traceback (most recent call last):\n  File \"/home/aaron/llm_tests/benchmarks/ivm_engine/grader.py\", line 1642, in test_30_fuzz_deep_chained_pipeline\n    eng.apply_batch(ops)\n    ~~~~~~~~~~~~~~~^^^^^\n  File \"/home/aaron/llm_tests/benchmarks/ivm_engine/runs/Muse-Glimmer-1.5-30B-GSQ-RCO-GGUF-IQ3_S_256k-high/run-3/ivm_engine.py\", line 1289, in apply_batch\n    cb(vname, payload)\n    ~~^^^^^^^^^^^^^^^^\n  File \"/home/aaron/llm_tests/benchmarks/ivm_engine/grader.py\", line 1490, in _cb\n    sig = _row_signature(row, _cols)\n  File \"/home/aaron/llm_tests/benchmarks/ivm_engine/grader.py\", line 129, in _row_signature\n    v = row[c]\n        ~~~^^^\nKeyError: 'id'\n"
+          },
+          {
+            "category": "Tier3: Differential Fuzz",
+            "test": "test_31_fuzz_diamond_dag_and_subscriber_reconstruction",
+            "kind": "ERROR",
+            "traceback": "Traceback (most recent call last):\n  File \"/home/aaron/llm_tests/benchmarks/ivm_engine/grader.py\", line 1664, in test_31_fuzz_diamond_dag_and_subscriber_reconstruction\n    eng.apply_batch(ops)\n    ~~~~~~~~~~~~~~~^^^^^\n  File \"/home/aaron/llm_tests/benchmarks/ivm_engine/runs/Muse-Glimmer-1.5-30B-GSQ-RCO-GGUF-IQ3_S_256k-high/run-3/ivm_engine.py\", line 1289, in apply_batch\n    cb(vname, payload)\n    ~~^^^^^^^^^^^^^^^^\n  File \"/home/aaron/llm_tests/benchmarks/ivm_engine/grader.py\", line 1490, in _cb\n    sig = _row_signature(row, _cols)\n  File \"/home/aaron/llm_tests/benchmarks/ivm_engine/grader.py\", line 129, in _row_signature\n    v = row[c]\n        ~~~^^^\nKeyError: 'id'\n"
+          }
+        ]
+      }
+    },
+    "Muse-Glimmer-1.5-30B-GSQ-RCO-GGUF-IQ3_S_256k-xhigh/run-2": {
+      "tag": "Muse-Glimmer-1.5-30B-GSQ-RCO-GGUF-IQ3_S_256k-xhigh/run-2",
+      "model_prefix": "Muse-Glimmer-1.5-30B-GSQ-RCO-GGUF-IQ3_S_256k",
+      "thinking_level": "xhigh",
+      "run_idx": 2,
+      "run_dir": "/home/aaron/llm_tests/benchmarks/ivm_engine/runs/Muse-Glimmer-1.5-30B-GSQ-RCO-GGUF-IQ3_S_256k-xhigh/run-2",
+      "skipped": false,
+      "returncode": 0,
+      "timed_out": false,
+      "stalled": false,
+      "stall_idle_sec": 0.0,
+      "stall_timeout_sec": 1200,
+      "hit_max_turns": false,
+      "timeout_limit_sec": 5400,
+      "max_turns_limit": 150,
+      "max_child_ram_mb": 8192,
+      "ram_watchdog_kills": [],
+      "wall_sec": 1255.37,
+      "stdout_tail": "dard ASC/DESC ordering with `None` last/first and deterministic tie-breaking.\n- **Incremental operators:** indexed joins (inner/left/semi/anti, self-joins), group-state aggregates with sorted MIN/MAX structures, per-partition sorted windows, lazy-deletion heap top-k, and DRed for `recursive_union` (over-delete downstream, re-derive via remaining derivations \u2014 handling self-supporting cycles and alternate paths).\n- **Coalesced subscriptions:** one notification per view per batch, upstream before downstream, net `(weight, row)` pairs.\n\n**Verification**\n```\n$ python3 -m unittest test_ivm_engine\n.............................\nRan 29 tests in 24.786s\nOK\n```\n\nCoverage includes all 9 operators, cyclic DRed, partitioned windows, semi/anti joins, Top-K #1 promotion, diamond-DAG coalescing, atomic rollbacks, defensive copying, a randomized differential oracle across all 9 operators, and scale benchmarks (50k-row aggregate extremes, 30k-row joins/Top-K, 20k-row windows, 1k-node recursive graphs).\n",
+      "stderr_tail": "",
+      "files_created": [
+        "2026-12-24T15-31-40-135Z_01a2a8ad-ebe7-7377-84c0-8940088da86b.jsonl",
+        "ivm_engine.py",
+        "test_ivm_engine.py"
+      ],
+      "metrics": {
+        "session_file": "2026-12-24T15-31-40-135Z_01a2a8ad-ebe7-7377-84c0-8940088da86b.jsonl",
+        "provider": "llama-server=http://127.0.0.1:9931",
+        "model_id": "ISTA-DASLab/Muse-Glimmer-1.5-30B-GSQ-RCO-GGUF:IQ3_S",
+        "thinking_level_recorded": "xhigh",
+        "assistant_turns": 55,
+        "tool_calls": 54,
+        "tool_call_counts": {
+          "bash": 40,
+          "write": 2,
+          "edit": 9,
+          "read": 3
+        },
+        "compactions": 0,
+        "input_tokens": 21463,
+        "output_tokens": 78944,
+        "reasoning_tokens": 0,
+        "cache_read_tokens": 3699047,
+        "cache_write_tokens": 0,
+        "total_tokens": 3799454,
+        "peak_context_tokens": 99797,
+        "max_turn_reasoning_tokens": 0,
+        "sum_llm_duration_ms": 1075726,
+        "stop_reasons": [
+          "toolUse",
+          "toolUse",
+          "toolUse",
+          "toolUse",
+          "toolUse",
+          "toolUse",
+          "toolUse",
+          "toolUse",
+          "toolUse",
+          "toolUse",
+          "toolUse",
+          "toolUse",
+          "toolUse",
+          "toolUse",
+          "toolUse",
+          "toolUse",
+          "toolUse",
+          "toolUse",
+          "toolUse",
+          "toolUse",
+          "toolUse",
+          "toolUse",
+          "toolUse",
+          "toolUse",
+          "toolUse",
+          "toolUse",
+          "toolUse",
+          "toolUse",
+          "toolUse",
+          "toolUse",
+          "toolUse",
+          "toolUse",
+          "toolUse",
+          "toolUse",
+          "toolUse",
+          "toolUse",
+          "toolUse",
+          "toolUse",
+          "toolUse",
+          "toolUse",
+          "toolUse",
+          "toolUse",
+          "toolUse",
+          "toolUse",
+          "toolUse",
+          "toolUse",
+          "toolUse",
+          "toolUse",
+          "toolUse",
+          "toolUse",
+          "toolUse",
+          "toolUse",
+          "toolUse",
+          "toolUse",
+          "stop"
+        ],
+        "errors": []
+      },
+      "grade": {
+        "target": "/home/aaron/llm_tests/benchmarks/ivm_engine/runs/Muse-Glimmer-1.5-30B-GSQ-RCO-GGUF-IQ3_S_256k-xhigh/run-2",
+        "label": "run-2",
+        "load_error": null,
+        "total": 56,
+        "passed": 56,
+        "failed": 0,
+        "errors": 0,
+        "duration_sec": 5.742,
+        "categories": {
+          "Tier1: Core": {
+            "passed": 13,
+            "total": 13,
+            "failed": 0,
+            "errors": 0
+          },
+          "Tier2: Adversarial": {
+            "passed": 18,
+            "total": 18,
+            "failed": 0,
+            "errors": 0
+          },
+          "Tier3: Differential Fuzz": {
+            "passed": 14,
+            "total": 14,
+            "failed": 0,
+            "errors": 0
+          },
+          "Tier4: Scale Cliffs": {
+            "passed": 11,
+            "total": 11,
+            "failed": 0,
+            "errors": 0
+          }
+        },
+        "failures": []
+      }
+    },
+    "Muse-Glimmer-1.5-30B-GSQ-RCO-GGUF-IQ3_S_256k-xhigh/run-3": {
+      "tag": "Muse-Glimmer-1.5-30B-GSQ-RCO-GGUF-IQ3_S_256k-xhigh/run-3",
+      "model_prefix": "Muse-Glimmer-1.5-30B-GSQ-RCO-GGUF-IQ3_S_256k",
+      "thinking_level": "xhigh",
+      "run_idx": 3,
+      "run_dir": "/home/aaron/llm_tests/benchmarks/ivm_engine/runs/Muse-Glimmer-1.5-30B-GSQ-RCO-GGUF-IQ3_S_256k-xhigh/run-3",
+      "skipped": false,
+      "returncode": 0,
+      "timed_out": false,
+      "stalled": false,
+      "stall_idle_sec": 0.0,
+      "stall_timeout_sec": 1200,
+      "hit_max_turns": false,
+      "timeout_limit_sec": 5400,
+      "max_turns_limit": 150,
+      "max_child_ram_mb": 8192,
+      "ram_watchdog_kills": [],
+      "wall_sec": 1166.97,
+      "stdout_tail": " on lazy copies of touched tables, track only touched PKs for net-delta computation; commit/version/subscriptions only on success.\n- **Propagation:** views in creation (topological) order, receiving coalesced per-reference deltas; each view updates its bag and emits net coalesced delta.\n- **Type-safe equality:** canonical keys distinguish `bool` from `int/float` while merging `1 == 1.0` / `-0.0 == 0.0`.\n- **Joins:** hash indexes on join keys; left/semi/anti handle NULL-padding flips via bucket before/after counts.\n- **Aggregate:** per-group sorted distinct lists for MIN/MAX (deletion-safe extremes), sums/counts for SUM/AVG/COUNT.\n- **Recursive union:** DRed \u2014 record derivation supports, over-delete downstream via reverse-support graph, re-derive from remaining/base facts; handles self-supporting cycles and alternate paths.\n- **Window:** recompute only affected partitions.\n- **Top-K:** per-partition top set + lazy-deletion heap for the remainder, giving O(log N) #1-deletion promotion.\n\n",
+      "stderr_tail": "",
+      "files_created": [
+        "2026-12-24T15-52-41-332Z_01a2a8c1-2a73-741d-a1d2-633515f0496f.jsonl",
+        "ivm_engine.py",
+        "test_ivm_engine.py"
+      ],
+      "metrics": {
+        "session_file": "2026-12-24T15-52-41-332Z_01a2a8c1-2a73-741d-a1d2-633515f0496f.jsonl",
+        "provider": "llama-server=http://127.0.0.1:9931",
+        "model_id": "ISTA-DASLab/Muse-Glimmer-1.5-30B-GSQ-RCO-GGUF:IQ3_S",
+        "thinking_level_recorded": "xhigh",
+        "assistant_turns": 55,
+        "tool_calls": 54,
+        "tool_call_counts": {
+          "bash": 40,
+          "write": 2,
+          "read": 4,
+          "edit": 8
+        },
+        "compactions": 0,
+        "input_tokens": 51607,
+        "output_tokens": 78867,
+        "reasoning_tokens": 0,
+        "cache_read_tokens": 4033322,
+        "cache_write_tokens": 0,
+        "total_tokens": 4163796,
+        "peak_context_tokens": 94021,
+        "max_turn_reasoning_tokens": 0,
+        "sum_llm_duration_ms": 1106946,
+        "stop_reasons": [
+          "toolUse",
+          "toolUse",
+          "toolUse",
+          "toolUse",
+          "toolUse",
+          "toolUse",
+          "toolUse",
+          "toolUse",
+          "toolUse",
+          "toolUse",
+          "toolUse",
+          "toolUse",
+          "toolUse",
+          "toolUse",
+          "toolUse",
+          "toolUse",
+          "toolUse",
+          "toolUse",
+          "toolUse",
+          "toolUse",
+          "toolUse",
+          "toolUse",
+          "toolUse",
+          "toolUse",
+          "toolUse",
+          "toolUse",
+          "toolUse",
+          "toolUse",
+          "toolUse",
+          "toolUse",
+          "toolUse",
+          "toolUse",
+          "toolUse",
+          "toolUse",
+          "toolUse",
+          "toolUse",
+          "toolUse",
+          "toolUse",
+          "toolUse",
+          "toolUse",
+          "toolUse",
+          "toolUse",
+          "toolUse",
+          "toolUse",
+          "toolUse",
+          "toolUse",
+          "toolUse",
+          "toolUse",
+          "toolUse",
+          "toolUse",
+          "toolUse",
+          "toolUse",
+          "toolUse",
+          "toolUse",
+          "stop"
+        ],
+        "errors": []
+      },
+      "grade": {
+        "target": "/home/aaron/llm_tests/benchmarks/ivm_engine/runs/Muse-Glimmer-1.5-30B-GSQ-RCO-GGUF-IQ3_S_256k-xhigh/run-3",
+        "label": "run-3",
+        "load_error": null,
+        "total": 56,
+        "passed": 55,
+        "failed": 1,
+        "errors": 0,
+        "duration_sec": 19.743,
+        "categories": {
+          "Tier1: Core": {
+            "passed": 13,
+            "total": 13,
+            "failed": 0,
+            "errors": 0
+          },
+          "Tier2: Adversarial": {
+            "passed": 18,
+            "total": 18,
+            "failed": 0,
+            "errors": 0
+          },
+          "Tier3: Differential Fuzz": {
+            "passed": 14,
+            "total": 14,
+            "failed": 0,
+            "errors": 0
+          },
+          "Tier4: Scale Cliffs": {
+            "passed": 10,
+            "total": 11,
+            "failed": 1,
+            "errors": 0
+          }
+        },
+        "failures": [
+          {
+            "category": "Tier4: Scale Cliffs",
+            "test": "test_44_scale_20k_window_500_partitions",
+            "kind": "FAIL",
+            "traceback": "Traceback (most recent call last):\n  File \"/home/aaron/llm_tests/benchmarks/ivm_engine/grader.py\", line 2063, in test_44_scale_20k_window_500_partitions\n    self.assertLess(dt, 3.0, f\"20k 500-partition window 1000 single-row deltas too slow: {dt:.2f}s\")\n    ~~~~~~~~~~~~~~~^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^\nAssertionError: 7.816261478000342 not less than 3.0 : 20k 500-partition window 1000 single-row deltas too slow: 7.82s\n"
+          }
+        ]
+      }
+    },
+    "Muse-Glimmer-1.5-30B-GSQ-RCO-GGUF-IQ3_S_256k-medium/run-3": {
+      "tag": "Muse-Glimmer-1.5-30B-GSQ-RCO-GGUF-IQ3_S_256k-medium/run-3",
+      "model_prefix": "Muse-Glimmer-1.5-30B-GSQ-RCO-GGUF-IQ3_S_256k",
+      "thinking_level": "medium",
+      "run_idx": 3,
+      "run_dir": "/home/aaron/llm_tests/benchmarks/ivm_engine/runs/Muse-Glimmer-1.5-30B-GSQ-RCO-GGUF-IQ3_S_256k-medium/run-3",
+      "skipped": false,
+      "returncode": 0,
+      "timed_out": false,
+      "stalled": false,
+      "stall_idle_sec": 0.0,
+      "stall_timeout_sec": 1200,
+      "hit_max_turns": false,
+      "timeout_limit_sec": 5400,
+      "max_turns_limit": 150,
+      "max_child_ram_mb": 8192,
+      "ram_watchdog_kills": [],
+      "wall_sec": 502.14,
+      "stdout_tail": "DRed-style full re-derivation on deletions so self-supporting cycles retract correctly), `window` (per-partition recompute only), `top_k` (per-partition sorted list with bisect insert/delete).\n  - Delta propagation in view-creation topological order; coalesced, fresh-copy subscriber notifications once per committed batch.\n  - Defensive copying throughout.\n\n- **`test_ivm_engine.py`** \u2014 19 `unittest` tests covering all operators, NULL semantics, bool/int distinction, semi/anti joins, self-joins, cyclic DRed deletions with alternate paths, partitioned windows, Top-K #1-deletion promotion, diamond-DAG coalesced notifications, atomic rollbacks, drop-view dependencies, a randomized differential oracle across filter/project/distinct/join/aggregate/union/window/top-k, and scale benchmarks.\n\n**Results:** `python3 -m unittest test_ivm_engine` \u2192 **19 tests OK**. Join spot-check: 10,000-row inner join, 200 single-row updates in **0.018s** (after fixing the initial O(N) counter rebuild per batch).\n",
+      "stderr_tail": "",
+      "files_created": [
+        "2026-12-24T19-06-37-423Z_01a2a972-b7ee-760d-8d8f-2b03c2ca131c.jsonl",
+        "ivm_engine.py",
+        "test_ivm_engine.py"
+      ],
+      "metrics": {
+        "session_file": "2026-12-24T19-06-37-423Z_01a2a972-b7ee-760d-8d8f-2b03c2ca131c.jsonl",
+        "provider": "llama-server=http://127.0.0.1:9931",
+        "model_id": "ISTA-DASLab/Muse-Glimmer-1.5-30B-GSQ-RCO-GGUF:IQ3_S",
+        "thinking_level_recorded": "medium",
+        "assistant_turns": 22,
+        "tool_calls": 22,
+        "tool_call_counts": {
+          "bash": 15,
+          "write": 2,
+          "edit": 3,
+          "read": 2
+        },
+        "compactions": 0,
+        "input_tokens": 17015,
+        "output_tokens": 39291,
+        "reasoning_tokens": 0,
+        "cache_read_tokens": 847152,
+        "cache_write_tokens": 0,
+        "total_tokens": 903458,
+        "peak_context_tokens": 53710,
+        "max_turn_reasoning_tokens": 0,
+        "sum_llm_duration_ms": 431914,
+        "stop_reasons": [
+          "toolUse",
+          "toolUse",
+          "toolUse",
+          "toolUse",
+          "toolUse",
+          "toolUse",
+          "toolUse",
+          "toolUse",
+          "toolUse",
+          "toolUse",
+          "toolUse",
+          "toolUse",
+          "toolUse",
+          "toolUse",
+          "toolUse",
+          "toolUse",
+          "toolUse",
+          "toolUse",
+          "toolUse",
+          "toolUse",
+          "toolUse",
+          "stop"
+        ],
+        "errors": []
+      },
+      "grade": {
+        "target": "/home/aaron/llm_tests/benchmarks/ivm_engine/runs/Muse-Glimmer-1.5-30B-GSQ-RCO-GGUF-IQ3_S_256k-medium/run-3",
+        "label": "run-3",
+        "load_error": null,
+        "total": 56,
+        "passed": 46,
+        "failed": 1,
+        "errors": 9,
+        "duration_sec": 14.415,
+        "categories": {
+          "Tier1: Core": {
+            "passed": 11,
+            "total": 13,
+            "failed": 0,
+            "errors": 2
+          },
+          "Tier2: Adversarial": {
+            "passed": 17,
+            "total": 18,
+            "failed": 0,
+            "errors": 1
+          },
+          "Tier3: Differential Fuzz": {
+            "passed": 8,
+            "total": 14,
+            "failed": 0,
+            "errors": 6
+          },
+          "Tier4: Scale Cliffs": {
+            "passed": 10,
+            "total": 11,
+            "failed": 1,
+            "errors": 0
+          }
+        },
+        "failures": [
+          {
+            "category": "Tier4: Scale Cliffs",
+            "test": "test_43_scale_2000_node_cyclic_recursive_dred",
+            "kind": "FAIL",
+            "traceback": "Traceback (most recent call last):\n  File \"/home/aaron/llm_tests/benchmarks/ivm_engine/grader.py\", line 2045, in test_43_scale_2000_node_cyclic_recursive_dred\n    self.assertLess(dt, 3.0, f\"2,000-node cyclic DRed 300 deltas too slow: {dt:.2f}s (full graph recompute?)\")\n    ~~~~~~~~~~~~~~~^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^\nAssertionError: 3.1496640679979464 not less than 3.0 : 2,000-node cyclic DRed 300 deltas too slow: 3.15s (full graph recompute?)\n"
+          },
+          {
+            "category": "Tier1: Core",
+            "test": "test_06_left_join_padding_and_retraction",
+            "kind": "ERROR",
+            "traceback": "Traceback (most recent call last):\n  File \"/home/aaron/llm_tests/benchmarks/ivm_engine/grader.py\", line 684, in test_06_left_join_padding_and_retraction\n    eng.apply_batch([\n    ~~~~~~~~~~~~~~~^^\n        (\"insert\", \"u\", {\"id\": 1, \"dept\": \"eng\"}),\n        ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^\n        (\"insert\", \"u\", {\"id\": 2, \"dept\": None}),\n        ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^\n    ])\n    ^^\n  File \"/home/aaron/llm_tests/benchmarks/ivm_engine/runs/Muse-Glimmer-1.5-30B-GSQ-RCO-GGUF-IQ3_S_256k-medium/run-3/ivm_engine.py\", line 339, in apply_batch\n    d=self._propagate(node, sd)\n  File \"/home/aaron/llm_tests/benchmarks/ivm_engine/runs/Muse-Glimmer-1.5-30B-GSQ-RCO-GGUF-IQ3_S_256k-medium/run-3/ivm_engine.py\", line 374, in _propagate\n    if op==\"join\": return self._prop_join(node, sd[node.sources[0]], sd[node.sources[1]])\n                          ~~~~~~~~~~~~~~~^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^\n  File \"/home/aaron/llm_tests/benchmarks/ivm_engine/runs/Muse-Glimmer-1.5-30B-GSQ-RCO-GGUF-IQ3_S_256k-medium/run-3/ivm_engine.py\", line 511, in _prop_join\n    rep=new_reps.get(k) or old_reps.get(k) or none_reps_get(node,k)\n                                              ^^^^^^^^^^^^^\nNameError: name 'none_reps_get' is not defined\n"
+          },
+          {
+            "category": "Tier1: Core",
+            "test": "test_10b_semi_and_anti_joins_with_nulls",
+            "kind": "ERROR",
+            "traceback": "Traceback (most recent call last):\n  File \"/home/aaron/llm_tests/benchmarks/ivm_engine/grader.py\", line 830, in test_10b_semi_and_anti_joins_with_nulls\n    eng.apply_batch(b)\n    ~~~~~~~~~~~~~~~^^^\n  File \"/home/aaron/llm_tests/benchmarks/ivm_engine/runs/Muse-Glimmer-1.5-30B-GSQ-RCO-GGUF-IQ3_S_256k-medium/run-3/ivm_engine.py\", line 339, in apply_batch\n    d=self._propagate(node, sd)\n  File \"/home/aaron/llm_tests/benchmarks/ivm_engine/runs/Muse-Glimmer-1.5-30B-GSQ-RCO-GGUF-IQ3_S_256k-medium/run-3/ivm_engine.py\", line 374, in _propagate\n    if op==\"join\": return self._prop_join(node, sd[node.sources[0]], sd[node.sources[1]])\n                          ~~~~~~~~~~~~~~~^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^\n  File \"/home/aaron/llm_tests/benchmarks/ivm_engine/runs/Muse-Glimmer-1.5-30B-GSQ-RCO-GGUF-IQ3_S_256k-medium/run-3/ivm_engine.py\", line 511, in _prop_join\n    rep=new_reps.get(k) or old_reps.get(k) or none_reps_get(node,k)\n                                              ^^^^^^^^^^^^^\nNameError: name 'none_reps_get' is not defined\n"
+          },
+          {
+            "category": "Tier2: Adversarial",
+            "test": "test_12_self_join_mutations",
+            "kind": "ERROR",
+            "traceback": "Traceback (most recent call last):\n  File \"/home/aaron/llm_tests/benchmarks/ivm_engine/grader.py\", line 961, in test_12_self_join_mutations\n    eng.apply_batch(b)\n    ~~~~~~~~~~~~~~~^^^\n  File \"/home/aaron/llm_tests/benchmarks/ivm_engine/runs/Muse-Glimmer-1.5-30B-GSQ-RCO-GGUF-IQ3_S_256k-medium/run-3/ivm_engine.py\", line 339, in apply_batch\n    d=self._propagate(node, sd)\n  File \"/home/aaron/llm_tests/benchmarks/ivm_engine/runs/Muse-Glimmer-1.5-30B-GSQ-RCO-GGUF-IQ3_S_256k-medium/run-3/ivm_engine.py\", line 374, in _propagate\n    if op==\"join\": return self._prop_join(node, sd[node.sources[0]], sd[node.sources[1]])\n                          ~~~~~~~~~~~~~~~^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^\n  File \"/home/aaron/llm_tests/benchmarks/ivm_engine/runs/Muse-Glimmer-1.5-30B-GSQ-RCO-GGUF-IQ3_S_256k-medium/run-3/ivm_engine.py\", line 511, in _prop_join\n    rep=new_reps.get(k) or old_reps.get(k) or none_reps_get(node,k)\n                                              ^^^^^^^^^^^^^\nNameError: name 'none_reps_get' is not defined\n"
+          },
+          {
+            "category": "Tier3: Differential Fuzz",
+            "test": "test_26_fuzz_inner_and_left_join_dual_side",
+            "kind": "ERROR",
+            "traceback": "Traceback (most recent call last):\n  File \"/home/aaron/llm_tests/benchmarks/ivm_engine/grader.py\", line 1536, in test_26_fuzz_inner_and_left_join_dual_side\n    eng.apply_batch(ops)\n    ~~~~~~~~~~~~~~~^^^^^\n  File \"/home/aaron/llm_tests/benchmarks/ivm_engine/runs/Muse-Glimmer-1.5-30B-GSQ-RCO-GGUF-IQ3_S_256k-medium/run-3/ivm_engine.py\", line 339, in apply_batch\n    d=self._propagate(node, sd)\n  File \"/home/aaron/llm_tests/benchmarks/ivm_engine/runs/Muse-Glimmer-1.5-30B-GSQ-RCO-GGUF-IQ3_S_256k-medium/run-3/ivm_engine.py\", line 374, in _propagate\n    if op==\"join\": return self._prop_join(node, sd[node.sources[0]], sd[node.sources[1]])\n                          ~~~~~~~~~~~~~~~^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^\n  File \"/home/aaron/llm_tests/benchmarks/ivm_engine/runs/Muse-Glimmer-1.5-30B-GSQ-RCO-GGUF-IQ3_S_256k-medium/run-3/ivm_engine.py\", line 511, in _prop_join\n    rep=new_reps.get(k) or old_reps.get(k) or none_reps_get(node,k)\n                                              ^^^^^^^^^^^^^\nNameError: name 'none_reps_get' is not defined\n"
+          },
+          {
+            "category": "Tier3: Differential Fuzz",
+            "test": "test_27_fuzz_self_join_and_composite_keys",
+            "kind": "ERROR",
+            "traceback": "Traceback (most recent call last):\n  File \"/home/aaron/llm_tests/benchmarks/ivm_engine/grader.py\", line 1554, in test_27_fuzz_self_join_and_composite_keys\n    eng.apply_batch(ops)\n    ~~~~~~~~~~~~~~~^^^^^\n  File \"/home/aaron/llm_tests/benchmarks/ivm_engine/runs/Muse-Glimmer-1.5-30B-GSQ-RCO-GGUF-IQ3_S_256k-medium/run-3/ivm_engine.py\", line 339, in apply_batch\n    d=self._propagate(node, sd)\n  File \"/home/aaron/llm_tests/benchmarks/ivm_engine/runs/Muse-Glimmer-1.5-30B-GSQ-RCO-GGUF-IQ3_S_256k-medium/run-3/ivm_engine.py\", line 374, in _propagate\n    if op==\"join\": return self._prop_join(node, sd[node.sources[0]], sd[node.sources[1]])\n                          ~~~~~~~~~~~~~~~^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^\n  File \"/home/aaron/llm_tests/benchmarks/ivm_engine/runs/Muse-Glimmer-1.5-30B-GSQ-RCO-GGUF-IQ3_S_256k-medium/run-3/ivm_engine.py\", line 511, in _prop_join\n    rep=new_reps.get(k) or old_reps.get(k) or none_reps_get(node,k)\n                                              ^^^^^^^^^^^^^\nNameError: name 'none_reps_get' is not defined\n"
+          },
+          {
+            "category": "Tier3: Differential Fuzz",
+            "test": "test_30_fuzz_deep_chained_pipeline",
+            "kind": "ERROR",
+            "traceback": "Traceback (most recent call last):\n  File \"/home/aaron/llm_tests/benchmarks/ivm_engine/grader.py\", line 1642, in test_30_fuzz_deep_chained_pipeline\n    eng.apply_batch(ops)\n    ~~~~~~~~~~~~~~~^^^^^\n  File \"/home/aaron/llm_tests/benchmarks/ivm_engine/runs/Muse-Glimmer-1.5-30B-GSQ-RCO-GGUF-IQ3_S_256k-medium/run-3/ivm_engine.py\", line 339, in apply_batch\n    d=self._propagate(node, sd)\n  File \"/home/aaron/llm_tests/benchmarks/ivm_engine/runs/Muse-Glimmer-1.5-30B-GSQ-RCO-GGUF-IQ3_S_256k-medium/run-3/ivm_engine.py\", line 374, in _propagate\n    if op==\"join\": return self._prop_join(node, sd[node.sources[0]], sd[node.sources[1]])\n                          ~~~~~~~~~~~~~~~^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^\n  File \"/home/aaron/llm_tests/benchmarks/ivm_engine/runs/Muse-Glimmer-1.5-30B-GSQ-RCO-GGUF-IQ3_S_256k-medium/run-3/ivm_engine.py\", line 511, in _prop_join\n    rep=new_reps.get(k) or old_reps.get(k) or none_reps_get(node,k)\n                                              ^^^^^^^^^^^^^\nNameError: name 'none_reps_get' is not defined\n"
+          },
+          {
+            "category": "Tier3: Differential Fuzz",
+            "test": "test_31_fuzz_diamond_dag_and_subscriber_reconstruction",
+            "kind": "ERROR",
+            "traceback": "Traceback (most recent call last):\n  File \"/home/aaron/llm_tests/benchmarks/ivm_engine/grader.py\", line 1664, in test_31_fuzz_diamond_dag_and_subscriber_reconstruction\n    eng.apply_batch(ops)\n    ~~~~~~~~~~~~~~~^^^^^\n  File \"/home/aaron/llm_tests/benchmarks/ivm_engine/runs/Muse-Glimmer-1.5-30B-GSQ-RCO-GGUF-IQ3_S_256k-medium/run-3/ivm_engine.py\", line 339, in apply_batch\n    d=self._propagate(node, sd)\n  File \"/home/aaron/llm_tests/benchmarks/ivm_engine/runs/Muse-Glimmer-1.5-30B-GSQ-RCO-GGUF-IQ3_S_256k-medium/run-3/ivm_engine.py\", line 374, in _propagate\n    if op==\"join\": return self._prop_join(node, sd[node.sources[0]], sd[node.sources[1]])\n                          ~~~~~~~~~~~~~~~^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^\n  File \"/home/aaron/llm_tests/benchmarks/ivm_engine/runs/Muse-Glimmer-1.5-30B-GSQ-RCO-GGUF-IQ3_S_256k-medium/run-3/ivm_engine.py\", line 511, in _prop_join\n    rep=new_reps.get(k) or old_reps.get(k) or none_reps_get(node,k)\n                                              ^^^^^^^^^^^^^\nNameError: name 'none_reps_get' is not defined\n"
+          },
+          {
+            "category": "Tier3: Differential Fuzz",
+            "test": "test_34_fuzz_high_multiplicity_bag_join_and_agg",
+            "kind": "ERROR",
+            "traceback": "Traceback (most recent call last):\n  File \"/home/aaron/llm_tests/benchmarks/ivm_engine/grader.py\", line 1741, in test_34_fuzz_high_multiplicity_bag_join_and_agg\n    eng.apply_batch(ops)\n    ~~~~~~~~~~~~~~~^^^^^\n  File \"/home/aaron/llm_tests/benchmarks/ivm_engine/runs/Muse-Glimmer-1.5-30B-GSQ-RCO-GGUF-IQ3_S_256k-medium/run-3/ivm_engine.py\", line 339, in apply_batch\n    d=self._propagate(node, sd)\n  File \"/home/aaron/llm_tests/benchmarks/ivm_engine/runs/Muse-Glimmer-1.5-30B-GSQ-RCO-GGUF-IQ3_S_256k-medium/run-3/ivm_engine.py\", line 374, in _propagate\n    if op==\"join\": return self._prop_join(node, sd[node.sources[0]], sd[node.sources[1]])\n                          ~~~~~~~~~~~~~~~^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^\n  File \"/home/aaron/llm_tests/benchmarks/ivm_engine/runs/Muse-Glimmer-1.5-30B-GSQ-RCO-GGUF-IQ3_S_256k-medium/run-3/ivm_engine.py\", line 511, in _prop_join\n    rep=new_reps.get(k) or old_reps.get(k) or none_reps_get(node,k)\n                                              ^^^^^^^^^^^^^\nNameError: name 'none_reps_get' is not defined\n"
+          },
+          {
+            "category": "Tier3: Differential Fuzz",
+            "test": "test_34b_fuzz_semi_and_anti_joins",
+            "kind": "ERROR",
+            "traceback": "Traceback (most recent call last):\n  File \"/home/aaron/llm_tests/benchmarks/ivm_engine/grader.py\", line 1763, in test_34b_fuzz_semi_and_anti_joins\n    eng.apply_batch(ops)\n    ~~~~~~~~~~~~~~~^^^^^\n  File \"/home/aaron/llm_tests/benchmarks/ivm_engine/runs/Muse-Glimmer-1.5-30B-GSQ-RCO-GGUF-IQ3_S_256k-medium/run-3/ivm_engine.py\", line 339, in apply_batch\n    d=self._propagate(node, sd)\n  File \"/home/aaron/llm_tests/benchmarks/ivm_engine/runs/Muse-Glimmer-1.5-30B-GSQ-RCO-GGUF-IQ3_S_256k-medium/run-3/ivm_engine.py\", line 374, in _propagate\n    if op==\"join\": return self._prop_join(node, sd[node.sources[0]], sd[node.sources[1]])\n                          ~~~~~~~~~~~~~~~^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^\n  File \"/home/aaron/llm_tests/benchmarks/ivm_engine/runs/Muse-Glimmer-1.5-30B-GSQ-RCO-GGUF-IQ3_S_256k-medium/run-3/ivm_engine.py\", line 511, in _prop_join\n    rep=new_reps.get(k) or old_reps.get(k) or none_reps_get(node,k)\n                                              ^^^^^^^^^^^^^\nNameError: name 'none_reps_get' is not defined\n"
+          }
+        ]
+      }
+    }
+  },
+  "updated_at": "2026-12-24T19:15:13.729222+00:00"
+}

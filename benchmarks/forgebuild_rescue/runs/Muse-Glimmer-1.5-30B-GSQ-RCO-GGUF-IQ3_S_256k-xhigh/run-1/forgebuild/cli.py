@@ -1,0 +1,60 @@
+"""CLI entry point for ForgeBuild."""
+
+from __future__ import annotations
+
+import argparse
+import json
+from pathlib import Path
+
+from .engine import BuildEngine
+
+
+def main(argv: list[str] | None = None) -> int:
+    parser = argparse.ArgumentParser(prog="forgebuild", description="ForgeBuild incremental build tool")
+    parser.add_argument("--workspace", default=".", help="Workspace directory")
+    sub = parser.add_subparsers(dest="cmd", required=True)
+
+    p_build = sub.add_parser("build", help="Build targets")
+    p_build.add_argument("targets", nargs="*")
+    p_build.add_argument("--workers", type=int, default=1)
+    p_build.add_argument("--keep-going", action="store_true")
+    p_build.add_argument("--profile", default=None)
+
+    p_exp = sub.add_parser("explain", help="Explain why a target rebuilds")
+    p_exp.add_argument("target")
+    p_exp.add_argument("--profile", default=None)
+
+    sub.add_parser("gc", help="Garbage collect CAS")
+    sub.add_parser("stats", help="Print engine statistics")
+    sub.add_parser("lock", help="Write forge.lock")
+    sub.add_parser("verify-lock", help="Verify forge.lock")
+
+    args = parser.parse_args(argv)
+    eng = BuildEngine(Path(args.workspace))
+
+    if args.cmd == "build":
+        res = eng.build(targets=args.targets or None, workers=args.workers, keep_going=args.keep_going, profile=getattr(args, "profile", None))
+        print(json.dumps({"ok": res.ok, "outcomes": {k: v.status.value for k, v in res.outcomes.items()}}, indent=2))
+        return 0 if res.ok else 1
+    if args.cmd == "explain":
+        print(json.dumps(eng.explain(args.target, profile=getattr(args, "profile", None)), indent=2))
+        return 0
+    if args.cmd == "gc":
+        print(json.dumps(eng.gc(), indent=2))
+        return 0
+    if args.cmd == "stats":
+        print(json.dumps(eng.stats(), indent=2))
+        return 0
+    if args.cmd == "lock":
+        p = eng.write_lockfile()
+        print(f"Wrote {p}")
+        return 0
+    if args.cmd == "verify-lock":
+        rep = eng.verify_lockfile()
+        print(json.dumps(rep, indent=2))
+        return 0 if rep.get("ok") else 1
+    return 1
+
+
+if __name__ == "__main__":
+    raise SystemExit(main())

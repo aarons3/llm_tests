@@ -606,6 +606,138 @@ def _find_descendants_with_ram(
 # Pi JSONL telemetry & grading helpers
 # ---------------------------------------------------------------------------
 
+_THINK_TAG_RE = re.compile(r"<think>(.*?)</think>", re.DOTALL | re.IGNORECASE)
+
+
+def _extract_provider_reasoning_tokens(usage: dict[str, Any]) -> int:
+    """Return provider-reported reasoning tokens from a Pi/OpenAI-style usage dict."""
+    for key in ("reasoning", "reasoning_tokens", "reasoningTokens"):
+        val = usage.get(key)
+        if val:
+            try:
+                iv = int(val)
+                if iv > 0:
+                    return iv
+            except (TypeError, ValueError):
+                pass
+    for detail_key in ("completion_tokens_details", "output_tokens_details"):
+        details = usage.get(detail_key)
+        if isinstance(details, dict):
+            val = details.get("reasoning_tokens") or details.get("reasoningTokens")
+            if val:
+                try:
+                    iv = int(val)
+                    if iv > 0:
+                        return iv
+                except (TypeError, ValueError):
+                    pass
+    return 0
+
+
+def _count_message_thinking_and_output_chars(msg: dict[str, Any]) -> tuple[int, int]:
+    """Return (thinking_chars, non_thinking_output_chars) for one assistant message."""
+    think_chars = 0
+    nonthink_chars = 0
+    content = msg.get("content")
+    if isinstance(content, list):
+        for item in content:
+            if not isinstance(item, dict):
+                continue
+            itype = item.get("type")
+            if itype in ("thinking", "reasoning", "thought"):
+                txt = item.get("thinking") or item.get("text") or item.get("content") or ""
+                think_chars += len(str(txt))
+            elif itype == "text":
+                txt = str(item.get("text") or "")
+                if "<think>" in txt.lower():
+                    matches = _THINK_TAG_RE.findall(txt)
+                    if matches:
+                        think_chars += sum(len(m) for m in matches)
+                        cleaned = _THINK_TAG_RE.sub("", txt)
+                        nonthink_chars += len(cleaned)
+                        continue
+                nonthink_chars += len(txt)
+            elif itype in ("toolCall", "tool_use", "function_call"):
+                nonthink_chars += len(str(item.get("name") or ""))
+                args_val = item.get("arguments")
+                if args_val is None:
+                    args_val = item.get("input")
+                if isinstance(args_val, str):
+                    nonthink_chars += len(args_val)
+                elif args_val is not None:
+                    try:
+                        nonthink_chars += len(json.dumps(args_val, ensure_ascii=False))
+                    except (TypeError, ValueError):
+                        nonthink_chars += len(str(args_val))
+    elif isinstance(content, str):
+        if "<think>" in content.lower():
+            matches = _THINK_TAG_RE.findall(content)
+            if matches:
+                think_chars += sum(len(m) for m in matches)
+                nonthink_chars += len(_THINK_TAG_RE.sub("", content))
+            else:
+                nonthink_chars += len(content)
+        else:
+            nonthink_chars += len(content)
+
+    if think_chars == 0:
+        for top_key in ("reasoning_content", "reasoning"):
+            top_val = msg.get(top_key)
+            if isinstance(top_val, str) and top_val:
+                think_chars += len(top_val)
+                break
+    return think_chars, nonthink_chars
+
+
+def extract_assistant_reasoning_tokens(
+    assistant_messages: list[dict[str, Any]],
+) -> tuple[list[int], str, int]:
+    """Auto-detect provider-reported vs estimated per-turn reasoning tokens.
+
+    Returns (per_turn_reasoning_tokens, source, raw_provider_sum) where `source` is:
+    - "provider": backend populated reasoning token counts in usage (e.g. Strata)
+    - "estimated": backend omitted usage.reasoning (e.g. llama-server), so counts
+      are proportionally split from exact usage.output using thinking/non-thinking
+      content character ratios (with chars/4 fallback if output tokens exclude thinking)
+    - "none": neither provider reasoning counts nor thinking content blocks exist
+    """
+    reported = [
+        _extract_provider_reasoning_tokens(m.get("usage") or {})
+        for m in assistant_messages
+    ]
+    reported_sum = sum(reported)
+    if reported_sum > 0:
+        return reported, "provider", reported_sum
+
+    char_pairs = [_count_message_thinking_and_output_chars(m) for m in assistant_messages]
+    if not any(tc > 0 for tc, _ in char_pairs):
+        return [0] * len(assistant_messages), "none", 0
+
+    estimated: list[int] = []
+    for m, (tc, nc) in zip(assistant_messages, char_pairs):
+        if tc <= 0:
+            estimated.append(0)
+            continue
+        usage = m.get("usage") or {}
+        out = int(
+            usage.get("output")
+            or usage.get("completion_tokens")
+            or usage.get("output_tokens")
+            or 0
+        )
+        # If provider reported total output tokens (including thinking), split
+        # proportionally; if output is missing or clearly excludes thinking, fall back.
+        if out > 0 and not (tc > 200 and out < tc / 12.0):
+            if nc <= 0:
+                est = out
+            else:
+                est = round(out * tc / (tc + nc))
+        else:
+            est = max(1, round(tc / 4.0))
+        estimated.append(est)
+    return estimated, "estimated", 0
+
+
 def parse_jsonl_metrics(jsonl_path: Path) -> dict[str, Any]:
     metrics: dict[str, Any] = {
         "session_file": jsonl_path.name,
@@ -619,6 +751,9 @@ def parse_jsonl_metrics(jsonl_path: Path) -> dict[str, Any]:
         "input_tokens": 0,
         "output_tokens": 0,
         "reasoning_tokens": 0,
+        "reasoning_tokens_reported": 0,
+        "reasoning_tokens_source": "none",
+        "t1_reasoning_tokens": 0,
         "cache_read_tokens": 0,
         "cache_write_tokens": 0,
         "total_tokens": 0,
@@ -628,6 +763,7 @@ def parse_jsonl_metrics(jsonl_path: Path) -> dict[str, Any]:
         "stop_reasons": [],
         "errors": [],
     }
+    assistant_msgs: list[dict[str, Any]] = []
     with jsonl_path.open("r", encoding="utf-8", errors="replace") as f:
         for line in f:
             line = line.strip()
@@ -648,24 +784,21 @@ def parse_jsonl_metrics(jsonl_path: Path) -> dict[str, Any]:
             elif rtype == "message":
                 msg = rec.get("message", {})
                 if msg.get("role") == "assistant":
+                    assistant_msgs.append(msg)
                     metrics["assistant_turns"] += 1
                     usage = msg.get("usage") or {}
                     inp = int(usage.get("input", 0) or 0)
                     out = int(usage.get("output", 0) or 0)
-                    reas = int(usage.get("reasoning", 0) or 0)
                     cr = int(usage.get("cacheRead", 0) or 0)
                     cw = int(usage.get("cacheWrite", 0) or 0)
                     metrics["input_tokens"] += inp
                     metrics["output_tokens"] += out
-                    metrics["reasoning_tokens"] += reas
                     metrics["cache_read_tokens"] += cr
                     metrics["cache_write_tokens"] += cw
                     metrics["total_tokens"] += int(usage.get("totalTokens", 0) or 0)
                     ctx = inp + cr
                     if ctx > metrics["peak_context_tokens"]:
                         metrics["peak_context_tokens"] = ctx
-                    if reas > metrics["max_turn_reasoning_tokens"]:
-                        metrics["max_turn_reasoning_tokens"] = reas
                     if msg.get("durationMs"):
                         metrics["sum_llm_duration_ms"] += int(msg["durationMs"])
                     if msg.get("stopReason"):
@@ -679,6 +812,14 @@ def parse_jsonl_metrics(jsonl_path: Path) -> dict[str, Any]:
                             metrics["tool_call_counts"][tname] = (
                                 metrics["tool_call_counts"].get(tname, 0) + 1
                             )
+
+    if assistant_msgs:
+        reas_list, reas_source, reported_sum = extract_assistant_reasoning_tokens(assistant_msgs)
+        metrics["reasoning_tokens"] = sum(reas_list)
+        metrics["reasoning_tokens_reported"] = reported_sum
+        metrics["reasoning_tokens_source"] = reas_source
+        metrics["t1_reasoning_tokens"] = reas_list[0]
+        metrics["max_turn_reasoning_tokens"] = max(reas_list)
     return metrics
 
 
@@ -1118,11 +1259,12 @@ def run_single(
     else:
         score_str = f"{grade['passed']}/{grade['total']}"
 
+    reas_prefix = "~" if metrics.get("reasoning_tokens_source") == "estimated" else ""
     print(
         f"[DONE]  {tag} | rc={rc} timeout={timed_out} stalled={stalled} max_turns_hit={hit_max_turns} "
         f"ram_kills={len(ram_watchdog_kills)} wall={elapsed}s | score={score_str} "
         f"| turns={metrics.get('assistant_turns', '?')} tools={metrics.get('tool_calls', '?')} "
-        f"out={metrics.get('output_tokens', '?')} reas={metrics.get('reasoning_tokens', '?')}",
+        f"out={metrics.get('output_tokens', '?')} reas={reas_prefix}{metrics.get('reasoning_tokens', '?')}",
         flush=True,
     )
     if stderr_text.strip():

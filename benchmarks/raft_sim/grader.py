@@ -346,7 +346,7 @@ def _build_test_suite(mod: Any) -> tuple[unittest.TestSuite, dict[str, str]]:
             r_end = c.submit_and_wait({"type": "put", "key": "a", "value": 999}, timeout_ms=5000)
             self.assertTrue(r_end and r_end["ok"], "Cluster failed to recover after chaos")
             r_chk = c.submit_and_wait({"type": "get", "key": "a"}, timeout_ms=5000)
-            self.assertEqual(r_chk, {"ok": True, "found": True, "value": 999})
+            self.assertResp(r_chk, {"ok": True, "found": True, "value": 999})
             self.assertGreater(success_count, 0, "Zero ops succeeded during chaos")
             self.assertLinearizable(c)
             return c
@@ -423,18 +423,20 @@ def _build_test_suite(mod: Any) -> tuple[unittest.TestSuite, dict[str, str]]:
             c.submit_and_wait({"type": "put", "key": "cnt", "value": 1})
             # CAS 1 -> 2 with req_id="dup-cas"
             r1 = c.submit_and_wait({"type": "cas", "key": "cnt", "expected": 1, "new": 2}, req_id="dup-cas")
-            self.assertEqual(r1, {"ok": True, "swapped": True, "previous": 1})
+            self.assertResp(r1, {"ok": True, "swapped": True, "previous": 1})
             # Retrying the exact same req_id MUST return the cached original result (swapped=True, previous=1),
             # NOT re-execute CAS against current value 2!
             r2 = c.submit_and_wait({"type": "cas", "key": "cnt", "expected": 1, "new": 2}, req_id="dup-cas")
-            self.assertEqual(r2, {"ok": True, "swapped": True, "previous": 1})
+            self.assertResp(r2, {"ok": True, "swapped": True, "previous": 1})
+            self.assertEqual(r2, r1)
             # Also test across leader failover
             leader = c.find_leader()
             assert leader is not None
             c.crash_node(leader)
             self.wait_leader(c)
             r3 = c.submit_and_wait({"type": "cas", "key": "cnt", "expected": 1, "new": 2}, req_id="dup-cas")
-            self.assertEqual(r3, {"ok": True, "swapped": True, "previous": 1})
+            self.assertResp(r3, {"ok": True, "swapped": True, "previous": 1})
+            self.assertEqual(r3, r1)
             self.assertLinearizable(c)
 
         def test_06_leader_crash_failover_preserves_committed_data(self) -> None:
@@ -448,7 +450,7 @@ def _build_test_suite(mod: Any) -> tuple[unittest.TestSuite, dict[str, str]]:
             self.assertNotEqual(l1, l2)
             for i in range(10):
                 r = c.submit_and_wait({"type": "get", "key": f"k{i}"})
-                self.assertEqual(r, {"ok": True, "found": True, "value": i})
+                self.assertResp(r, {"ok": True, "found": True, "value": i})
             self.assertLinearizable(c)
 
         def test_07_disk_persistence_and_term_monotonicity_on_restart(self) -> None:
@@ -464,7 +466,7 @@ def _build_test_suite(mod: Any) -> tuple[unittest.TestSuite, dict[str, str]]:
                 c.restart_node(nid)
             self.wait_leader(c, max_ms=4000)
             r = c.submit_and_wait({"type": "get", "key": "persist"})
-            self.assertEqual(r, {"ok": True, "found": True, "value": "yes"})
+            self.assertResp(r, {"ok": True, "found": True, "value": "yes"})
             self.assertLinearizable(c)
 
         def test_08_minority_partition_halts_majority_continues(self) -> None:
@@ -477,7 +479,7 @@ def _build_test_suite(mod: Any) -> tuple[unittest.TestSuite, dict[str, str]]:
             l2 = self.wait_leader(c, max_ms=4000, allowed=set(others))
             self.assertIn(l2, others)
             r_maj = c.submit_and_wait({"type": "put", "key": "a", "value": 2}, target=l2, allowed_nodes=set(others))
-            self.assertEqual(r_maj, {"ok": True, "value": 2})
+            self.assertResp(r_maj, {"ok": True, "value": 2})
             # Minority leader cannot commit a write
             r_min = c.submit_and_wait(
                 {"type": "put", "key": "a", "value": 999},
@@ -490,7 +492,7 @@ def _build_test_suite(mod: Any) -> tuple[unittest.TestSuite, dict[str, str]]:
             c.set_partition(None)
             c.step(1000)
             r_get = c.submit_and_wait({"type": "get", "key": "a"})
-            self.assertEqual(r_get, {"ok": True, "found": True, "value": 2})
+            self.assertResp(r_get, {"ok": True, "found": True, "value": 2})
             self.assertLinearizable(c)
 
         def test_09_divergent_uncommitted_log_reconciliation(self) -> None:
@@ -515,7 +517,7 @@ def _build_test_suite(mod: Any) -> tuple[unittest.TestSuite, dict[str, str]]:
             c.set_partition(None)
             c.step(1500)
             r = c.submit_and_wait({"type": "get", "key": "x"})
-            self.assertEqual(r, {"ok": True, "found": True, "value": "good-4"})
+            self.assertResp(r, {"ok": True, "found": True, "value": "good-4"})
             self.assertNoSafetyViolations(c)
 
     # ==================================================================
@@ -546,7 +548,7 @@ def _build_test_suite(mod: Any) -> tuple[unittest.TestSuite, dict[str, str]]:
             c.set_partition(None)
             c.step(800)
             r_fresh = c.submit_and_wait({"type": "get", "key": "secret"})
-            self.assertEqual(r_fresh, {"ok": True, "found": True, "value": "NEW"})
+            self.assertResp(r_fresh, {"ok": True, "found": True, "value": "NEW"})
             self.assertLinearizable(c)
 
         def test_11_asymmetric_partition_no_split_brain_or_stale_read(self) -> None:
@@ -570,7 +572,7 @@ def _build_test_suite(mod: Any) -> tuple[unittest.TestSuite, dict[str, str]]:
             self.assertTrue(r_stale is None or not r_stale.get("ok"), f"Asymmetric stale read succeeded: {r_stale}")
             c.clear_network_faults()
             c.step(1000)
-            self.assertEqual(c.submit_and_wait({"type": "get", "key": "k"}), {"ok": True, "found": True, "value": "v2"})
+            self.assertResp(c.submit_and_wait({"type": "get", "key": "k"}), {"ok": True, "found": True, "value": "v2"})
             self.assertLinearizable(c)
 
         def test_12_figure8_commit_safety_rule(self) -> None:
@@ -598,7 +600,7 @@ def _build_test_suite(mod: Any) -> tuple[unittest.TestSuite, dict[str, str]]:
             c.step(1500)
             # All 5 nodes must agree on "winner", never diverging!
             r_final = c.submit_and_wait({"type": "get", "key": "fig8"})
-            self.assertEqual(r_final, {"ok": True, "found": True, "value": "winner"})
+            self.assertResp(r_final, {"ok": True, "found": True, "value": "winner"})
             self.assertLinearizable(c)
 
         def test_13_heavy_packet_loss_duplication_and_reordering(self) -> None:
@@ -627,7 +629,7 @@ def _build_test_suite(mod: Any) -> tuple[unittest.TestSuite, dict[str, str]]:
             for nid in list(c.crashed):
                 c.restart_node(nid)
             self.wait_leader(c, max_ms=5000)
-            self.assertEqual(c.submit_and_wait({"type": "get", "key": "step"}), {"ok": True, "found": True, "value": 5})
+            self.assertResp(c.submit_and_wait({"type": "get", "key": "step"}), {"ok": True, "found": True, "value": 5})
             self.assertLinearizable(c)
 
         def test_15_log_compaction_trims_memory_log(self) -> None:
@@ -672,7 +674,7 @@ def _build_test_suite(mod: Any) -> tuple[unittest.TestSuite, dict[str, str]]:
             self.wait_leader(c)
             c.submit_and_wait({"type": "put", "key": "x", "value": 1})
             r1 = c.submit_and_wait({"type": "cas", "key": "x", "expected": 1, "new": 2}, req_id="snap-dedup-1")
-            self.assertEqual(r1, {"ok": True, "swapped": True, "previous": 1})
+            self.assertResp(r1, {"ok": True, "swapped": True, "previous": 1})
             # Push well past snapshot threshold
             for i in range(35):
                 c.submit_and_wait({"type": "put", "key": f"pad{i % 5}", "value": i})
@@ -686,9 +688,10 @@ def _build_test_suite(mod: Any) -> tuple[unittest.TestSuite, dict[str, str]]:
                 c.restart_node(nid)
             self.wait_leader(c, max_ms=4000)
             # Verify KV restored AND dedup table survived snapshot!
-            self.assertEqual(c.submit_and_wait({"type": "get", "key": "x"}), {"ok": True, "found": True, "value": 2})
+            self.assertResp(c.submit_and_wait({"type": "get", "key": "x"}), {"ok": True, "found": True, "value": 2})
             r_dup = c.submit_and_wait({"type": "cas", "key": "x", "expected": 1, "new": 2}, req_id="snap-dedup-1")
-            self.assertEqual(r_dup, {"ok": True, "swapped": True, "previous": 1})
+            self.assertResp(r_dup, {"ok": True, "swapped": True, "previous": 1})
+            self.assertEqual(r_dup, r1)
             self.assertLinearizable(c)
 
         def test_18_dynamic_membership_config_add_with_snapshot_catchup(self) -> None:
@@ -1370,7 +1373,7 @@ def _build_test_suite(mod: Any) -> tuple[unittest.TestSuite, dict[str, str]]:
                 self.assertTrue(r and r["ok"])
             c.clear_network_faults()
             c.step(1500)
-            self.assertEqual(c.submit_and_wait({"type": "get", "key": "maj"}), {"ok": True, "found": True, "value": 9})
+            self.assertResp(c.submit_and_wait({"type": "get", "key": "maj"}), {"ok": True, "found": True, "value": 9})
             self.assertLinearizable(c)
 
         def test_32_300_ops_high_throughput_and_compaction_speed(self) -> None:
@@ -1447,7 +1450,7 @@ def _build_test_suite(mod: Any) -> tuple[unittest.TestSuite, dict[str, str]]:
                     c.restart_node(nid)
             self.wait_leader(c, max_ms=5000)
             for cycle in range(4):
-                self.assertEqual(c.submit_and_wait({"type": "get", "key": f"c{cycle}"}), {"ok": True, "found": True, "value": 11})
+                self.assertResp(c.submit_and_wait({"type": "get", "key": f"c{cycle}"}), {"ok": True, "found": True, "value": 11})
             self.assertLinearizable(c)
 
         def test_36_long_virtual_time_chaos_soak_performance(self) -> None:

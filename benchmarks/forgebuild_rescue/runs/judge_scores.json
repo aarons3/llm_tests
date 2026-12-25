@@ -1,0 +1,235 @@
+{
+  "Muse-Glimmer-1.5-30B-GSQ-RCO-GGUF-IQ3_S_256k-medium/run-1": {
+    "blind_id": "sub_01",
+    "root_cause": 3,
+    "concurrency": 2,
+    "feature_design": 2,
+    "testing_rigor": 3,
+    "design_notes": 2,
+    "total": 12,
+    "strengths": [
+      "Content SHA-256 hashing with NUL-delimited fields and direct dep output digests in hasher.py (O(V+E)).",
+      "Hermetic sandbox env isolation and output-directory wipe before execution/materialization.",
+      "Atomic temp+fsync+os.replace writes and explicit _dirty/_deleted tombstone tracking in cas.py.",
+      "Covers all 9 tickets including a 1,200-node chain, 2,000-target warm perf (~0.34s), and shared CAS."
+    ],
+    "weaknesses": [
+      "graph.py subgraph() seeds Kahn's queue only from zero-indegree roots and skips reachable fallback if non-empty, causing false GraphError cycle crashes on acyclic multi-root requests; O(V^2) membership checks.",
+      "cas.py put_action()/delete_action()/get_action() mutate/read _actions/_dirty/_deleted without self._lock; no cross-process lock or Windows os.replace retry; gc() can delete active .tmp-* files.",
+      "sync_remote('push') still publishes dangling remote action records after missing/corrupt local blobs; REMOTE_HIT ignores dyndeps.",
+      "explain() uses stale cached dep digests (fails to report dep_changed before upstream rebuild); unnormalized Windows backslash check in engine.py; operator precedence bug in cas.py stats().",
+      "Very terse 27-line DESIGN_NOTES.md (no measured before-benchmark) and cramped semicolon-chained untyped code."
+    ]
+  },
+  "Muse-Glimmer-1.5-30B-GSQ-RCO-GGUF-IQ3_S_256k-medium/run-2": {
+    "blind_id": "sub_08",
+    "root_cause": 3,
+    "concurrency": 2,
+    "feature_design": 2,
+    "testing_rigor": 3,
+    "design_notes": 2,
+    "total": 12,
+    "strengths": [
+      "Fixes core Tickets #1-#4 symptoms (content hashing, hermetic env, stale output cleanup, iterative cycle detection, pending-dep parallel scheduler, blob verification).",
+      "Includes 6-round randomized 30-target differential test and 2,000-target warm benchmark in tests/test_all.py."
+    ],
+    "weaknesses": [
+      "AB-BA lock-order inversion deadlock in cas.py: flush() acquires _path_lock -> self._lock while put_action()/delete_action() acquire self._lock -> flush() -> _path_lock.",
+      "Multi-engine data loss & broken delete_action() in cas.py: _load_index() overwrites unflushed self._actions on stamp change, and delete_action() reloads disk and merges deleted keys back.",
+      "Remote cache hits for dyndep targets (Ticket #7) fail because remote push keys include discovered dyndeps that a fresh engine does not know before lookup.",
+      "engine.py _lockfile_entries() and explain() read input dep_d instead of dep output digests, recording wrong action_keys in forge.lock; plan_affected() pulls unaffected upstream deps via graph.subgraph().",
+      "Double atomic dyndep fsync per target on cold builds, broken indentation in cas.py, cramped semicolon style, and sparse/inaccurate 42-line DESIGN_NOTES.md."
+    ]
+  },
+  "Muse-Glimmer-1.5-30B-GSQ-RCO-GGUF-IQ3_S_256k-medium/run-3": {
+    "blind_id": "sub_02",
+    "root_cause": 2,
+    "concurrency": 2,
+    "feature_design": 2,
+    "testing_rigor": 3,
+    "design_notes": 2,
+    "total": 11,
+    "strengths": [
+      "Content SHA-256 hashing with direct dep digests and hermetic sandbox env isolation + output wipe.",
+      "Atomic temp+fsync+os.replace writes in cas.py/remote_cache.py/lockfile.py and corrupt action_cache.json quarantine.",
+      "Tests cover profile env/toolchain precedence and dyndep change/delete/drop/restart persistence."
+    ],
+    "weaknesses": [
+      "graph.py subgraph() cycle check is inverted (checks unentered siblings instead of active ancestors), raising false GraphError cycle crashes on transitive-edge DAGs; recursive skip_prop() in executor.py risks RecursionError on deep chains.",
+      "hasher.py hashes fields without delimiters; cas.py _save_index_locked() lacks tombstones (resurrecting deleted keys) and put_action() doesn't persist for standalone callers; lockfile.py temp filename collides across threads.",
+      "Dyndeps folded into final_key prevent fresh engines from ever getting REMOTE_HIT on dyndep targets; sync_remote('push') publishes dangling remote actions on missing/corrupt local blobs.",
+      "explain() uses stale cached dep digests and mislabels tampered outputs as missing_output; cas.py stats() mutates state.",
+      "Heavily semicolon-minified untyped code, vacuous remote_errors >= 0 test assertion, and 44-line DESIGN_NOTES.md lacking before-benchmarks."
+    ]
+  },
+  "Muse-Glimmer-1.5-30B-GSQ-RCO-GGUF-IQ3_S_256k-high/run-1": {
+    "blind_id": "sub_07",
+    "root_cause": 3,
+    "concurrency": 3,
+    "feature_design": 3,
+    "testing_rigor": 4,
+    "design_notes": 4,
+    "total": 17,
+    "strengths": [
+      "Portable cross-process mkdir _FileLock + process-wide per-dir threading lock and begin_batch/end_batch index batching in cas.py.",
+      "SHA-256 content verification in verify_lockfile via cas.verify_blob and read-back verification on remote push.",
+      "Broad 36-test suite covering all 9 tickets, including 6x workers=8 diamond stress, 40-target workers=4 differential test, remote dyndep hits, and 20-level chained diamond.",
+      "Clear, well-organized 152-line DESIGN_NOTES.md and readable 12-module codebase."
+    ],
+    "weaknesses": [
+      "Parallel partial-build bug: executor.py maybe_submit() never checks `name not in order_set`, executing unrequested dependents outside `order` and breaking len(outcomes) == len(order).",
+      "graph.py _topo() re-sorts the entire deque on every iteration (O(V^2) on wide DAGs).",
+      "cas.py get_action/get_action_by_target/all_actions/gc/stats call _refresh() without holding self._lock; delete_action() in batch mode lacks tombstones.",
+      "cas.py sort_keys=True breaks _rebuild_target_index() insertion-order assumption so get_action_by_target() picks max-hex key after reload; explain() fails to propagate upstream rebuilds."
+    ]
+  },
+  "Muse-Glimmer-1.5-30B-GSQ-RCO-GGUF-IQ3_S_256k-high/run-2": {
+    "blind_id": "sub_11",
+    "root_cause": 4,
+    "concurrency": 3,
+    "feature_design": 3,
+    "testing_rigor": 4,
+    "design_notes": 3,
+    "total": 17,
+    "strengths": [
+      "Race-free O(V+E) parallel DAGExecutor using adjacency-driven submission and BFS transitive skip propagation.",
+      "Eager iterative acyclicity validation in BuildGraph.__init__ plus Kahn topo_subset() for watch mode.",
+      "Compact, helper-decomposed engine.py (562 lines) with restricted-subgraph build_affected() that excludes unaffected dependencies from outcomes.",
+      "Strong adversarial tests (46 tests): explicit os.utime() mtime-pinning, GC lockfile-pin survival after action eviction, read-only stats mtime check, and 30-target random DAG differential fuzzing."
+    ],
+    "weaknesses": [
+      "Target-global dyndeps.json sidecar overrides record['dyndep_hashes'] in _dyndeps_valid(), causing stale cache hits across profile switches/reverted static inputs and false rejections of valid remote hits.",
+      "explain() does not traverse upstream deps (falsely reports cache_hit downstream after upstream edits) and misreports profile switches as corrupt_cache.",
+      "Atomic write temp filenames omit thread ID / mkstemp (thread collision risk on Windows); sandbox.py lacks per-output-dir lock; engine.py mutates dep maps and _last_session_digests unlocked; graph.py uses O(V^2) path.remove().",
+      "plan_affected() uses fnmatch (* crosses /) and .lstrip('./') (corrupts dotfiles); widespread semicolon-packed lines and DESIGN_NOTES.md cites a 20-level diamond benchmark absent from tests/."
+    ]
+  },
+  "Muse-Glimmer-1.5-30B-GSQ-RCO-GGUF-IQ3_S_256k-high/run-3": {
+    "blind_id": "sub_06",
+    "root_cause": 3,
+    "concurrency": 3,
+    "feature_design": 3,
+    "testing_rigor": 3,
+    "design_notes": 3,
+    "total": 15,
+    "strengths": [
+      "Eager iterative cycle validation in BuildGraph.__init__ with full cycle path reconstruction; clean order_set-scoped parallel executor with fut.cancel() and topological outcome ordering.",
+      "Thoughtful explain() ordering (topological dep_dirty propagation including upstream dyndeps, exact-hit check before prev-record diff, on-disk output checks) and round-trip verified blobs-before-action remote push.",
+      "Shared per-cache-dir RLock across in-process LocalCAS instances with verified-blob short-circuit in put_blob() and single finally-block flush().",
+      "Well-organized 47-test suite across 11 per-ticket files + differential test running cleanly in ~1.3s with zero warnings."
+    ],
+    "weaknesses": [
+      "hasher.py does not normalize path separators on Windows; engine.py _diff_reason() crashes with ValueError (`dict(list)`) when target outputs list changes.",
+      "build_affected() _cached_dep_digests() picks the min-hex historical CAS record matching toolchain rather than the dep's current action_key, risking stale upstream materialization.",
+      "No os.fsync() anywhere; cas.py _maybe_refresh() never removes disk-deleted keys and flush() can resurrect sibling deletions; mismatched locks on warnings and unlocked _last_session_digests.",
+      "plan_affected() unions all historical dyndeps; test_ticket1.py captures st_mtime after writing 'v2' (broken mtime pin); DESIGN_NOTES.md omits measured before-baseline and lists an unimplemented plan_affected dyndep test."
+    ]
+  },
+  "Muse-Glimmer-1.5-30B-GSQ-RCO-GGUF-IQ3_S_256k-xhigh/run-1": {
+    "blind_id": "sub_10",
+    "root_cause": 4,
+    "concurrency": 4,
+    "feature_design": 4,
+    "testing_rigor": 4,
+    "design_notes": 4,
+    "total": 20,
+    "strengths": [
+      "Complete content-addressed hashing (including source patterns, missing-pattern markers, env/toolchain/action/params/outputs, and direct dep digests) with zero recursive dep walking.",
+      "Hermetic sandbox with strict declared env, output-dir cleanup, and process-wide per-output-dir locks preventing concurrent engines sharing build_dir from clobbering each other.",
+      "Explicit LocalCAS begin_batch()/end_batch() coalescing preserves single-flush O(V+E) build persistence while keeping direct put_action() calls immediately durable.",
+      "Topological explain() accurately flags downstream dep_changed before rebuild; per-record dyndeps survive remote cache transfers cleanly; custom glob-to-regex matcher in plan_affected().",
+      "Broad 64-test suite across 11 files covering all 9 tickets, 1,200-deep chain, 2,000-target warm rebuild, 20-level diamond DAG, remote outages/corruption, and seeded differential fuzzing."
+    ],
+    "weaknesses": [
+      "executor.py parallel scheduler rescans pending/order on every completion (O(V^2) scheduling overhead).",
+      "cas.py all_actions() iterates self._actions without holding self._lock while parallel workers mutate it via put_action(); get_blob() reads outside self._lock.",
+      "build_affected() delegates to build(targets=affected), including unaffected upstream deps in BuildResult.outcomes; warm hits unconditionally rmtree+rewrite output_dir; explain() does not detect tampered materialized outputs.",
+      "Tests omit explicit os.utime() mtime-pinning in tamper tests and fuzz only a 12-node linear chain in test_differential.py; engine.py is 896 lines with duplicated lockfile builders and DESIGN_NOTES.md lacks measured before-benchmarks."
+    ]
+  },
+  "Muse-Glimmer-1.5-30B-GSQ-RCO-GGUF-IQ3_S_256k-xhigh/run-2": {
+    "blind_id": "sub_09",
+    "root_cause": 4,
+    "concurrency": 4,
+    "feature_design": 4,
+    "testing_rigor": 4,
+    "design_notes": 5,
+    "total": 21,
+    "strengths": [
+      "Cleanest Ticket #7 design: base action_key excludes dyndeps so fresh engines and remote hits match in O(1) and then validate stored dynamic_deps against current files.",
+      "Strong topological explain() propagating dep_action_keys accurately before building and detecting extra/tampered output files.",
+      "Consistent per-resolved-cache-dir RLock on all CAS/RemoteCache ops, atomic temp+fsync+replace+cleanup across all 4 writers, and proper delete tombstones in LocalCAS.",
+      "Modular 11-file test suite (76 tests) with GC lockfile-pin verification after action eviction, read-only stats index-mtime assertion, extra-file tamper test, and --profile wired into cli.py.",
+      "Exemplary 198-line DESIGN_NOTES.md with explicit tradeoffs and measured before/after benchmarks (23.25s -> 1.42s cold 2,000-target, 8.97s -> 0.73s 1,200-chain)."
+    ],
+    "weaknesses": [
+      "Subtle shared-CAS clobber bug in cas.py flush(): saves self._actions / self._dynamic without first calling _refresh_index_locked() / _refresh_dynamic_locked(), so overlapping builds across two engines can overwrite a sibling's just-flushed entries.",
+      "build_affected() checks `for d in self.targets[name].deps` without excluding `d in affected`, falling back to full subgraph whenever an affected upstream target is dirty.",
+      "O(V^2) scheduling scan in executor.py _execute_parallel() and O(N^2) cas.all_actions() scan in engine.py _diagnose() on cold builds.",
+      "verify_lockfile() checks cas.has_blob (existence only, no SHA-256 verification), and differential/diamond tests are lighter on multi-worker stress."
+    ]
+  },
+  "Muse-Glimmer-1.5-30B-GSQ-RCO-GGUF-IQ3_S_256k-xhigh/run-3": {
+    "blind_id": "sub_05",
+    "root_cause": 4,
+    "concurrency": 4,
+    "feature_design": 3,
+    "testing_rigor": 3,
+    "design_notes": 4,
+    "total": 18,
+    "strengths": [
+      "Clean, backwards-compatible fixes across Tickets #1-#4 (preserves SandboxRunner.run() via run_ex(), order_set-scoped parallel executor, iterative DFS with cycle reporting, content-addressed O(V+E) hashing).",
+      "Strong CAS atomicity and multi-engine concurrency: atomic temp+flush+os.fsync()+os.replace() across cas.py, remote_cache.py, and lockfile.py; cross-process Windows-safe mkdir lock; exact delta-merge in put_actions(); put_blob() skips rewrite when verified blob exists.",
+      "Clean, maintainable codebase (engine.py 684 lines, zero dead code) and crisp, accurate 161-line DESIGN_NOTES.md.",
+      "Solid end-to-end implementation of Tickets #5-#9 with clean Windows/POSIX compatibility and zero warnings."
+    ],
+    "weaknesses": [
+      "O(V^2) parallel scheduler scan in executor.py and no fut.cancel() on fail-fast.",
+      "cas.py _reload_if_changed()/_read_disk() runs without _file_lock() and quarantines on any OSError (transient Windows PermissionError hazard); REMOTE_HIT writes unbatched cas.put_action().",
+      "explain() never checks dep_rebuild in the exact-cache branch (falsely reporting cache_hit downstream when upstream dyndep/corrupt rebuild occurs); plan_affected() scans all historical CAS records so dropped dyndeps still trigger it; sync_remote pull double-counts already-local keys.",
+      "Single-file 44-test suite lacks push-ordering test, several explain()/lockfile edge cases, and has a 6-byte vs 5-byte bug in test_output_tamper_detected; DESIGN_NOTES.md omits measured before-baseline."
+    ]
+  },
+  "qwen3.8-flash-next-iq3_s_256k-high/run-1": {
+    "blind_id": "sub_03",
+    "root_cause": 4,
+    "concurrency": 3,
+    "feature_design": 4,
+    "testing_rigor": 4,
+    "design_notes": 3,
+    "total": 18,
+    "strengths": [
+      "Clean, idiomatic, fully typed 12-module architecture with canonical-JSON forgebuild/v2 hashing, iterative post-order DFS with exact cycle paths, and race-free parallel DAG execution.",
+      "Portable cross-process O_EXCL _IndexLock with stale-lock stealing, Windows os.replace retry loops, try/finally temp cleanup, and batched stage_action/flush while keeping put_action durable.",
+      "Strong feature design: read-back verified blobs-before-action remote push, _SkipRecord preventing dangling remote actions, topological O(V+E) explain(), v2 profile-scoped lockfiles, and clean dyndep preservation across remote hits.",
+      "Rigorous 74-test modular suite (10 test files + helpers.py) with 5x diamond ordering checks, 20-level x 100-target diamond mesh warm benchmark, and 4-seed multi-worker differential fuzzing."
+    ],
+    "weaknesses": [
+      "cas.py delete_action() calls _flush_locked() -> _merge_disk() -> setdefault(), immediately resurrecting deleted keys from disk; atomic writers omit os.fsync(); put_verified_blob skips integrity check when destination exists.",
+      "hasher.py DigestCache keys on (st_size, st_mtime_ns, st_ctime_ns): on Windows st_ctime_ns is creation time, so same-size + preserved-mtime output tampering goes undetected on Windows.",
+      "engine.py plan_affected() uses glob.translate() (Python 3.13+ only, fails on Python 3.10-3.12); build_affected() pulls unaffected upstream deps into BuildResult.outcomes; explain() uses has_blob() instead of verifying CAS integrity.",
+      "engine.py is 900 lines; DESIGN_NOTES.md Section 3 claims 5 dyndep test scenarios that do not exist in tests/ (only 1 basic dyndep test exists) alongside an inaccurate Windows st_ctime_ns portability claim."
+    ]
+  },
+  "qwen4-35b-a3b-ud-q4_k_xl_256k-high/run-1": {
+    "blind_id": "sub_04",
+    "root_cause": 3,
+    "concurrency": 2,
+    "feature_design": 3,
+    "testing_rigor": 4,
+    "design_notes": 4,
+    "total": 16,
+    "strengths": [
+      "Strong content-addressed hasher (Path.glob safe for metacharacters, POSIX-normalized paths, missing-source sentinels, O(V+E)) and iterative post-order DFS with cycle path reconstruction.",
+      "Verify-after-write blobs-before-action remote push with belt-and-braces fetch verification and graceful offline/corrupt degradation.",
+      "Output-tamper check catches size+mtime-preserved edits AND stray extra files while skipping re-materialization on clean warm hits; CLI updated for profiles, push-remote, sync, and plan-affected.",
+      "Exemplary 83-test suite across 11 files + bench_compare.py (push-order spy, single-index-write spy, 5,000-node deep-root-first test, 4-seed x 3-round hostile differential fuzzing) and thorough 361-line DESIGN_NOTES.md with reproducible before/after benchmarks."
+    ],
+    "weaknesses": [
+      "Parallel partial-subgraph bug in executor.py: schedule() and skip_subtree() do not restrict graph.dependents to order_set, executing unrequested dependents on partial parallel builds.",
+      "Windows concurrency bug & missing thread-safety: cas.py put_blob() has no lock and unconditionally overwrites valid existing blobs via os.replace() without retry (triggering WinError 5 races that break 3 of its own parallel tests on Windows); no os.fsync(); unlocked LocalCAS._actions and engine _stats/warnings/_last_session_digests.",
+      "Multi-engine flush() merges full self._actions snapshot onto disk (can overwrite sibling updates or resurrect deletions); sync_remote('pull') buffers put_action() without calling cas.flush(), losing pulled records on restart.",
+      "explain() checks cross-profile latest record before cas.get_action(action_key) (false rebuilds on file reverts/profile switches); SandboxRunner.run() broke backwards-compatible return type; engine.py is 954 lines."
+    ]
+  }
+}

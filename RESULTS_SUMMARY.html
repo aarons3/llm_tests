@@ -1,0 +1,1388 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Local LLM Coding Benchmark Suite (v2) — Results Summary</title>
+<style>
+  :root {
+    --bg: #0d1117;
+    --panel: #161b22;
+    --panel2: #1c222b;
+    --border: #30363d;
+    --text: #e6edf3;
+    --muted: #8b949e;
+    --blue: #58a6ff;
+    --green: #3fb950;
+    --amber: #d29922;
+    --purple: #a371f7;
+    --red: #f85149;
+  }
+  * { box-sizing: border-box; }
+  html { scroll-behavior: smooth; }
+  body {
+    margin: 0;
+    background: var(--bg);
+    color: var(--text);
+    font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, Helvetica, Arial, sans-serif;
+    line-height: 1.5;
+    font-size: 14.5px;
+  }
+  a { color: var(--blue); text-decoration: none; }
+  a:hover { text-decoration: underline; }
+  code {
+    background: rgba(110,118,129,0.2);
+    padding: 1px 5px;
+    border-radius: 5px;
+    font-family: ui-monospace, SFMono-Regular, Menlo, Consolas, monospace;
+    font-size: 0.86em;
+  }
+
+  /* Sticky Nav */
+  .topnav {
+    position: sticky;
+    top: 0;
+    z-index: 50;
+    background: rgba(13,17,23,0.92);
+    backdrop-filter: blur(10px);
+    border-bottom: 1px solid var(--border);
+  }
+  .topnav-inner {
+    max-width: 1440px;
+    margin: 0 auto;
+    padding: 10px 22px;
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: 16px;
+    flex-wrap: wrap;
+  }
+  .brand { font-weight: 700; font-size: 0.96rem; letter-spacing: -0.01em; display: flex; align-items: center; gap: 8px; }
+  .badge { font-size: 0.72rem; font-weight: 600; padding: 2px 7px; border-radius: 999px; background: rgba(88,166,255,0.16); color: var(--blue); border: 1px solid rgba(88,166,255,0.4); }
+  .nav-links { display: flex; gap: 6px; flex-wrap: wrap; }
+  .nav-links a {
+    color: var(--muted);
+    font-size: 0.84rem;
+    font-weight: 500;
+    padding: 4px 10px;
+    border-radius: 6px;
+  }
+  .nav-links a:hover { color: var(--text); background: var(--panel); text-decoration: none; }
+
+  .wrap { max-width: 1440px; margin: 0 auto; padding: 26px 22px 64px; }
+  header.hero { margin-bottom: 22px; }
+  header.hero h1 { margin: 0 0 6px; font-size: 1.75rem; letter-spacing: -0.02em; }
+  header.hero p { margin: 0; color: var(--muted); max-width: 980px; }
+
+  /* KPI Strip */
+  .kpis {
+    display: grid;
+    grid-template-columns: repeat(auto-fit, minmax(190px, 1fr));
+    gap: 12px;
+    margin: 18px 0 26px;
+  }
+  .kpi {
+    background: var(--panel);
+    border: 1px solid var(--border);
+    border-radius: 10px;
+    padding: 14px 16px;
+  }
+  .kpi .k-lbl { font-size: 0.74rem; text-transform: uppercase; letter-spacing: 0.04em; color: var(--muted); }
+  .kpi .k-val { font-size: 1.45rem; font-weight: 700; margin: 2px 0; font-variant-numeric: tabular-nums; }
+  .kpi .k-sub { font-size: 0.78rem; color: var(--muted); }
+
+  section { margin-bottom: 30px; scroll-margin-top: 62px; }
+  h2 {
+    margin: 0 0 12px;
+    font-size: 1.18rem;
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    border-bottom: 1px solid var(--border);
+    padding-bottom: 6px;
+  }
+  h3 { margin: 0 0 4px; font-size: 1.02rem; }
+  h4 { margin: 12px 0 8px; font-size: 0.88rem; text-transform: uppercase; letter-spacing: 0.04em; color: var(--muted); }
+  .muted { color: var(--muted); }
+  .sub { color: var(--muted); font-size: 0.82em; font-weight: 400; }
+
+  .panel {
+    background: var(--panel);
+    border: 1px solid var(--border);
+    border-radius: 12px;
+    padding: 16px 18px;
+    margin-bottom: 16px;
+  }
+  .tbl-wrap { overflow-x: auto; }
+  table { width: 100%; border-collapse: collapse; font-size: 0.84rem; font-variant-numeric: tabular-nums; }
+  th, td { padding: 7px 9px; border-bottom: 1px solid var(--border); text-align: left; white-space: nowrap; }
+  th { background: var(--panel2); color: var(--muted); font-size: 0.73rem; text-transform: uppercase; letter-spacing: 0.03em; }
+  tbody tr:hover { background: rgba(88,166,255,0.05); }
+  .num { text-align: right; }
+
+  .pill { display: inline-block; padding: 2px 8px; border-radius: 999px; border: 1px solid; font-size: 0.75rem; font-weight: 600; }
+  .dot { display: inline-block; width: 8px; height: 8px; border-radius: 50%; margin-right: 7px; vertical-align: middle; }
+  .tier-tag { font-size: 0.74rem; font-weight: 600; padding: 1px 7px; border-radius: 5px; background: var(--panel2); border: 1px solid var(--border); }
+  .tier-xhigh { color: var(--purple); border-color: rgba(163,113,247,0.45); background: rgba(163,113,247,0.12); }
+  .tier-high { color: var(--blue); border-color: rgba(88,166,255,0.45); background: rgba(88,166,255,0.12); }
+  .tier-medium { color: var(--muted); }
+
+  /* Heatmap pills */
+  .hm { display: inline-block; padding: 1px 6px; border-radius: 5px; font-weight: 600; }
+  .hm-great { background: rgba(63,185,80,0.18); color: #56d364; }
+  .hm-good { background: rgba(88,166,255,0.16); color: #79c0ff; }
+  .hm-mid { background: rgba(210,153,34,0.18); color: #e3b341; }
+  .hm-low { background: rgba(248,81,73,0.18); color: #ff7b72; }
+
+  /* Interactive Chart */
+  .chart-controls { display: flex; gap: 6px; flex-wrap: wrap; margin-bottom: 12px; }
+  .cbtn {
+    background: var(--panel2);
+    color: var(--muted);
+    border: 1px solid var(--border);
+    padding: 5px 11px;
+    border-radius: 7px;
+    cursor: pointer;
+    font-size: 0.8rem;
+    font-weight: 600;
+  }
+  .cbtn:hover { color: var(--text); }
+  .cbtn.active { color: var(--text); border-color: var(--blue); background: rgba(88,166,255,0.16); }
+  .bar-row {
+    display: grid;
+    grid-template-columns: minmax(220px, 290px) 1fr 120px;
+    gap: 12px;
+    align-items: center;
+    margin: 9px 0;
+    font-size: 0.86rem;
+  }
+  .bar-track { background: var(--panel2); border: 1px solid var(--border); height: 14px; border-radius: 999px; overflow: hidden; }
+  .bar-fill { height: 100%; border-radius: 999px; transition: width 0.25s ease; }
+  .chart-caption { font-size: 0.8rem; color: var(--muted); margin-top: 8px; }
+
+  /* Takeaway Grid */
+  .cards {
+    display: grid;
+    grid-template-columns: repeat(auto-fit, minmax(310px, 1fr));
+    gap: 14px;
+  }
+  .card {
+    background: var(--panel);
+    border: 1px solid var(--border);
+    border-radius: 12px;
+    padding: 16px 18px;
+  }
+  .card .c-tag { font-size: 0.72rem; font-weight: 700; text-transform: uppercase; letter-spacing: 0.05em; margin-bottom: 4px; }
+  .card h3 { margin: 0 0 8px; font-size: 0.98rem; }
+  .card p, .card ul { margin: 0; font-size: 0.86rem; color: #c9d1d9; }
+  .card ul { padding-left: 18px; margin-top: 6px; }
+  .card li { margin-bottom: 4px; }
+
+  /* Tabs */
+  .tabs { display: flex; gap: 6px; flex-wrap: wrap; margin-bottom: 14px; }
+  .tbtn {
+    background: var(--panel2);
+    color: var(--muted);
+    border: 1px solid var(--border);
+    padding: 7px 14px;
+    border-radius: 8px;
+    cursor: pointer;
+    font-size: 0.85rem;
+    font-weight: 600;
+  }
+  .tbtn:hover { color: var(--text); }
+  .tbtn.active { color: var(--text); border-color: var(--blue); background: rgba(88,166,255,0.16); }
+  .tab-pane { display: none; }
+  .tab-pane.active { display: block; }
+  .pane-head { display: flex; justify-content: space-between; align-items: flex-start; gap: 14px; flex-wrap: wrap; margin-bottom: 10px; }
+  .ext-link { font-size: 0.82rem; font-weight: 600; padding: 4px 10px; border: 1px solid var(--border); border-radius: 7px; background: var(--panel2); white-space: nowrap; }
+  .callout {
+    background: rgba(88,166,255,0.08);
+    border-left: 3px solid var(--blue);
+    padding: 9px 13px;
+    border-radius: 6px;
+    font-size: 0.85rem;
+    margin-bottom: 14px;
+    color: #c9d1d9;
+  }
+  .callout.warn { background: rgba(210,153,34,0.09); border-left-color: var(--amber); }
+
+  .st { font-size: 0.74rem; font-weight: 600; padding: 1px 6px; border-radius: 4px; }
+  .st-ok { background: rgba(63,185,80,0.15); color: #56d364; }
+  .st-warn { background: rgba(248,81,73,0.18); color: #ff7b72; }
+  .fail-cell { max-width: 280px; overflow: hidden; text-overflow: ellipsis; color: var(--muted); font-size: 0.78rem; }
+
+  /* Judge details */
+  details.jdet summary { cursor: pointer; color: var(--blue); font-size: 0.8rem; font-weight: 600; }
+  .jdet-body { white-space: normal; min-width: 340px; max-width: 520px; padding: 8px 0 2px; font-size: 0.8rem; color: #c9d1d9; }
+  .jdet-body ul { margin: 4px 0 8px; padding-left: 16px; }
+  .jdet-body li { margin-bottom: 3px; }
+  .ok-txt { color: var(--green); }
+  .warn-txt { color: var(--amber); }
+
+  .links-grid {
+    display: grid;
+    grid-template-columns: repeat(auto-fit, minmax(220px, 1fr));
+    gap: 10px;
+    margin-top: 10px;
+  }
+  .link-card {
+    display: block;
+    background: var(--panel2);
+    border: 1px solid var(--border);
+    border-radius: 8px;
+    padding: 10px 12px;
+    color: var(--text);
+  }
+  .link-card:hover { border-color: var(--blue); text-decoration: none; }
+  .link-card small { display: block; color: var(--muted); margin-top: 2px; }
+
+  @media (max-width: 720px) {
+    .bar-row { grid-template-columns: 1fr; gap: 4px; }
+  }
+</style>
+</head>
+<body>
+
+<nav class="topnav">
+  <div class="topnav-inner">
+    <div class="brand">Local LLM Coding Benchmark Suite <span class="badge">v2 Final</span></div>
+    <div class="nav-links">
+      <a href="#leaderboard">Leaderboard</a>
+      <a href="#charts">Visual Compare</a>
+      <a href="#takeaways">Key Takeaways</a>
+      <a href="#explorer">Benchmark Explorer</a>
+      <a href="#notes">Methodology &amp; Links</a>
+    </div>
+  </div>
+</nav>
+
+<div class="wrap">
+  <header class="hero">
+    <h1>Local LLM Coding Benchmark Suite (v2) — Results Summary</h1>
+    <p>36 autonomous coding-agent runs across <strong>3 benchmarks (168 hidden automated tests + 25-point blind code-quality audit)</strong> at <strong>256K context</strong>, using Pi with isolated local tools (<code>read</code>, <code>bash</code>, <code>edit</code>, <code>write</code>; no MCP/web/skills).</p>
+  </header>
+
+  <div class="kpis">
+    <div class="kpi">
+      <div class="k-lbl">Top Composite</div>
+      <div class="k-val" style="color:var(--blue)">98.3%</div>
+      <div class="k-sub">Muse-Glimmer-1.5-30B · <code>xhigh</code> (n=9)</div>
+    </div>
+    <div class="kpi">
+      <div class="k-lbl">Best Efficiency</div>
+      <div class="k-val" style="color:var(--green)">17.2m</div>
+      <div class="k-sub">Muse-Glimmer <code>xhigh</code> · 0 compactions</div>
+    </div>
+    <div class="kpi">
+      <div class="k-lbl">Top Blind Code Audit</div>
+      <div class="k-val" style="color:var(--purple)">19.7 / 25</div>
+      <div class="k-sub">Peak single run: 21/25 (<code>xhigh/run-2</code>)</div>
+    </div>
+    <div class="kpi">
+      <div class="k-lbl">Only Perfect Raft Run</div>
+      <div class="k-val">60 / 60</div>
+      <div class="k-sub">Muse-Glimmer <code>xhigh/run-3</code> (16.0m)</div>
+    </div>
+    <div class="kpi">
+      <div class="k-lbl">Suite Scope</div>
+      <div class="k-val">168 Tests</div>
+      <div class="k-sub">36 runs · 3 models · 0 stalls</div>
+    </div>
+  </div>
+
+  <!-- 1. LEADERBOARD -->
+  <section id="leaderboard">
+    <h2><span>1. Cross-Benchmark Leaderboard</span><span class="sub">All runs at 256K context</span></h2>
+    <div class="panel">
+      <div class="tbl-wrap">
+        <table>
+          <thead>
+            <tr>
+              <th class="num">#</th>
+              <th>Model</th>
+              <th>Tier</th>
+              <th class="num">Composite</th>
+              <th class="num">ivm_engine (56)</th>
+              <th class="num">raft_sim (60)</th>
+              <th class="num">forgebuild (52)</th>
+              <th class="num">Test 3 Judge</th>
+              <th class="num">Clean</th>
+              <th class="num">Avg Wall</th>
+              <th class="num">Avg Turns</th>
+              <th class="num">Avg Out / Reas</th>
+              <th class="num">tok/s</th>
+            </tr>
+          </thead>
+          <tbody>
+            <tr>
+          <td class="num muted">#1</td>
+          <td><span class="pill" style="border-color:#58a6ff;color:#58a6ff">Muse-Glimmer-1.5-30B (IQ3_S)</span></td>
+          <td><span class="tier-tag tier-xhigh">xhigh</span></td>
+          <td class="num"><strong>98.3%</strong></td>
+          <td class="num"><span class="hm hm-great">97.6%</span> <span class="sub">(54.7, n=3)</span></td>
+          <td class="num"><span class="hm hm-great">97.8%</span> <span class="sub">(58.7, n=3)</span></td>
+          <td class="num"><span class="hm hm-great">99.4%</span> <span class="sub">(51.7, n=3)</span></td>
+          <td class="num"><strong>19.7</strong><span class="sub">/25</span></td>
+          <td class="num">100%</td>
+          <td class="num">17.2m</td>
+          <td class="num">52.3</td>
+          <td class="num">71k / ~33k</td>
+          <td class="num muted">72</td>
+        </tr>
+<tr>
+          <td class="num muted">#2</td>
+          <td><span class="pill" style="border-color:#3fb950;color:#3fb950">Qwen3.8-Flash-Next (IQ3_S)</span></td>
+          <td><span class="tier-tag tier-high">high</span></td>
+          <td class="num"><strong>96.1%</strong></td>
+          <td class="num"><span class="hm hm-great">98.2%</span> <span class="sub">(55.0, n=1)</span></td>
+          <td class="num"><span class="hm hm-mid">90.0%</span> <span class="sub">(54.0, n=1)</span></td>
+          <td class="num"><span class="hm hm-great">100.0%</span> <span class="sub">(52.0, n=1)</span></td>
+          <td class="num"><strong>18.0</strong><span class="sub">/25</span></td>
+          <td class="num">67%</td>
+          <td class="num">66.1m</td>
+          <td class="num">106.0</td>
+          <td class="num">154k / 74k</td>
+          <td class="num muted">41</td>
+        </tr>
+<tr>
+          <td class="num muted">#3</td>
+          <td><span class="pill" style="border-color:#d29922;color:#d29922">Qwen4-35B-A3B (UD-Q4_K_XL)</span></td>
+          <td><span class="tier-tag tier-high">high</span></td>
+          <td class="num"><strong>94.7%</strong></td>
+          <td class="num"><span class="hm hm-mid">91.7%</span> <span class="sub">(51.3, n=3)</span></td>
+          <td class="num"><span class="hm hm-good">92.5%</span> <span class="sub">(55.5, n=2)*</span></td>
+          <td class="num"><span class="hm hm-great">100.0%</span> <span class="sub">(52.0, n=1)</span></td>
+          <td class="num"><strong>16.0</strong><span class="sub">/25</span></td>
+          <td class="num">83%</td>
+          <td class="num">47.2m</td>
+          <td class="num">102.2</td>
+          <td class="num">321k / 222k</td>
+          <td class="num muted">118</td>
+        </tr>
+<tr>
+          <td class="num muted">#4</td>
+          <td><span class="pill" style="border-color:#58a6ff;color:#58a6ff">Muse-Glimmer-1.5-30B (IQ3_S)</span></td>
+          <td><span class="tier-tag tier-high">high</span></td>
+          <td class="num"><strong>94.6%</strong></td>
+          <td class="num"><span class="hm hm-good">93.5%</span> <span class="sub">(52.3, n=3)</span></td>
+          <td class="num"><span class="hm hm-good">92.8%</span> <span class="sub">(55.7, n=3)</span></td>
+          <td class="num"><span class="hm hm-good">97.4%</span> <span class="sub">(50.7, n=3)</span></td>
+          <td class="num"><strong>16.3</strong><span class="sub">/25</span></td>
+          <td class="num">100%</td>
+          <td class="num">12.6m</td>
+          <td class="num">34.8</td>
+          <td class="num">55k / ~23k</td>
+          <td class="num muted">76</td>
+        </tr>
+<tr>
+          <td class="num muted">#5</td>
+          <td><span class="pill" style="border-color:#58a6ff;color:#58a6ff">Muse-Glimmer-1.5-30B (IQ3_S)</span></td>
+          <td><span class="tier-tag tier-medium">medium</span></td>
+          <td class="num"><strong>90.5%</strong></td>
+          <td class="num"><span class="hm hm-mid">90.5%</span> <span class="sub">(50.7, n=3)</span></td>
+          <td class="num"><span class="hm hm-mid">85.0%</span> <span class="sub">(51.0, n=3)</span></td>
+          <td class="num"><span class="hm hm-good">96.2%</span> <span class="sub">(50.0, n=3)</span></td>
+          <td class="num"><strong>11.7</strong><span class="sub">/25</span></td>
+          <td class="num">100%</td>
+          <td class="num">6.5m</td>
+          <td class="num">27.1</td>
+          <td class="num">31k / ~9k</td>
+          <td class="num muted">83</td>
+        </tr>
+          </tbody>
+        </table>
+      </div>
+      <p class="muted" style="font-size:0.78rem;margin:10px 0 0">
+        <code>~</code> Reasoning tokens estimated from JSONL thinking blocks when <code>llama-server</code> omits <code>usage.reasoning</code>.
+        Sample sizes: <code>Muse-Glimmer</code> n=3/bench per tier (27 runs); <code>Qwen3.8-Flash-Next</code> n=1/bench (3 runs); <code>Qwen4-35B-A3B</code> n=3/2/1 (6 runs).
+        <code>*</code> See <a href="#notes">Methodology &amp; Integrity Notes</a> regarding <code>Qwen4 raft_sim/run-2</code>.
+      </p>
+    </div>
+  </section>
+
+  <!-- 2. VISUAL COMPARISON -->
+  <section id="charts">
+    <h2><span>2. Interactive Metric Comparison</span><span class="sub">Switch metrics to see speed vs. efficiency vs. quality</span></h2>
+    <div class="panel">
+      <div class="chart-controls">
+        <button class="cbtn active" onclick="renderChart('comp', this)">Composite Score (%)</button>
+        <button class="cbtn" onclick="renderChart('judge', this)">Test 3 Blind Judge (/25)</button>
+        <button class="cbtn" onclick="renderChart('wall', this)">Avg Wall Time (min — lower better)</button>
+        <button class="cbtn" onclick="renderChart('out', this)">Avg Output Tokens (k — lower better)</button>
+        <button class="cbtn" onclick="renderChart('tps', this)">Decode Speed (tok/s)</button>
+      </div>
+      <div id="chart-bars"></div>
+      <div id="chart-caption" class="chart-caption"></div>
+    </div>
+  </section>
+
+  <!-- 3. KEY TAKEAWAYS -->
+  <section id="takeaways">
+    <h2><span>3. Key Takeaways Beyond the Numbers</span></h2>
+    <div class="cards">
+      <div class="card">
+        <div class="c-tag" style="color:var(--amber)">Efficiency vs. Speed</div>
+        <h3>The Throughput Paradox (1.6× Faster tok/s, 3.7× Slower Wall Time)</h3>
+        <p><code>Qwen4-35B-A3B</code> decoded at <strong>~118 tok/s</strong> (vs. ~75 tok/s for <code>Muse-Glimmer</code> and ~40 tok/s for <code>Qwen3.8</code>), yet averaged <strong>47.2m</strong> vs. <strong>12.6m</strong> (<code>Muse-Glimmer high</code>) and <strong>17.2m</strong> (<code>xhigh</code>).</p>
+        <ul>
+          <li>Emitted <strong>5.8× more output</strong> (321k vs 55k) and <strong>9.7× more reasoning</strong> (222k vs ~23k) at <code>high</code>.</li>
+          <li>Saturated 242–245K context and compacted on <strong>5/6</strong> <code>ivm</code>+<code>raft</code> runs (vs. <strong>0/27</strong> for <code>Muse-Glimmer</code>).</li>
+        </ul>
+      </div>
+
+      <div class="card">
+        <div class="c-tag" style="color:var(--blue)">Test-Time Compute</div>
+        <h3>Thinking Budget Scales Code Quality Even More Than Pass Rate</h3>
+        <p>Stepping <code>Muse-Glimmer</code> from <code>medium</code> → <code>high</code> → <code>xhigh</code> improved composite score monotonically (<strong>90.5% → 94.6% → 98.3%</strong>) and slashed variance.</p>
+        <ul>
+          <li>On Test 3, automated score barely moved (50.0 → 50.7 → 51.7 / 52), yet <strong>100% blind code quality jumped +8 pts (11.7 → 16.3 → 19.7 / 25)</strong>.</li>
+          <li>At <code>medium</code>, it relied on brittle semicolon-minified shortcuts; at <code>xhigh</code>, it hit <strong>0 cap hits</strong> across 9 runs and scored perfect runs on every benchmark.</li>
+        </ul>
+      </div>
+
+      <div class="card">
+        <div class="c-tag" style="color:var(--purple)">Blind Audit Reveal</div>
+        <h3>Five "Perfect" 52/52 Test 3 Runs Ranged from 15/25 to 20/25</h3>
+        <p>Linux automated tests missed real concurrency &amp; portability flaws uncovered in blind code inspection:</p>
+        <ul>
+          <li><strong>Qwen4 (52/52, 16/25):</strong> Best tests (83) &amp; docs (361 lines), but unlocked <code>put_blob()</code> triggers Windows <code>WinError 5</code> races failing 3 of its own tests; forgot <code>flush()</code> on remote pull.</li>
+          <li><strong>Qwen3.8 (52/52, 18/25):</strong> Keyed digest cache on <code>st_ctime_ns</code> (broken on Windows), used Python 3.13-only <code>glob.translate()</code>, and claimed 5 unimplemented dyndep tests in docs.</li>
+          <li><strong>Muse-Glimmer <code>xhigh/run-2</code> (51/52, 21/25):</strong> Cleanest architecture overall; missed 1 test from a single missing refresh call in <code>flush()</code>.</li>
+        </ul>
+      </div>
+
+      <div class="card">
+        <div class="c-tag" style="color:var(--red)">Failure Modes</div>
+        <h3>Reasoning Spirals vs. Single-Bug Failure Cliffs</h3>
+        <ul>
+          <li><strong>Hardest test in v2:</strong> <code>raft_sim</code>'s <code>test_30i_chaos_joint_consensus_under_loss_and_snapshots</code> failed <strong>6 of 12 runs</strong> (sole failure on <code>xhigh/run-2</code>).</li>
+          <li><strong>Runaway spiral:</strong> <code>Qwen4 raft_sim/run-2</code> burned <strong>737k out / 686k reasoning tokens</strong>, hit the 16K thinking cap <strong>32 times</strong>, compacted 3×, and timed out at 90m (53/60).</li>
+          <li><strong>Single-bug cliffs:</strong> <code>Muse-Glimmer medium/run-3</code> lost 9/10 <code>ivm</code> fails to one typo (<code>none_reps_get</code>); <code>Qwen4 run-3</code> lost 7/8 fails to one <code>NoneType</code> bug.</li>
+        </ul>
+      </div>
+    </div>
+  </section>
+
+  <!-- 4. INTERACTIVE BENCHMARK EXPLORER -->
+  <section id="explorer">
+    <h2><span>4. Benchmark &amp; Blind Audit Explorer</span><span class="sub">Click tabs to inspect category heatmaps, every run, and rubric audits</span></h2>
+    <div class="panel">
+      <div class="tabs">
+        <button class="tbtn active" onclick="openTab('ivm_engine', this)">#1 IVM Engine (56)</button>
+        <button class="tbtn" onclick="openTab('raft_sim', this)">#2 Raft + MVCC Sim (60)</button>
+        <button class="tbtn" onclick="openTab('forgebuild_rescue', this)">#3 ForgeBuild Rescue (52)</button>
+        <button class="tbtn" onclick="openTab('judge', this)">Test 3 Blind Judge (/25)</button>
+      </div>
+      <div class="tab-pane active" id="tab-ivm_engine">
+      <div class="pane-head">
+        <div>
+          <h3>Benchmark #1 — IVM Engine (56 tests)</h3>
+          <p class="muted">Greenfield incremental view maintenance engine: 9-operator algebra, cyclic DRed recursion, window functions, top-K, semi/anti joins, and O(Δ) scale cliffs.</p>
+        </div>
+        <a class="ext-link" href="benchmarks/ivm_engine/runs/BENCHMARK_REPORT.html">Full Report →</a>
+      </div>
+      <div class="callout">Highest single-run scores hit <strong>56/56</strong> (<code>Muse-Glimmer medium/run-1</code> in just 6.8m / 20 turns, <code>xhigh/run-2</code>, and <code>Qwen4 high/run-2</code>). Most lower scores came from single cascading bugs: <code>medium/run-3</code> lost 9/10 fails to one typo (<code>none_reps_get</code>), <code>Qwen4 run-3</code> lost 7/8 fails to one <code>NoneType</code> bug, and <code>Muse-Glimmer</code> hit <code>KeyError: 'id'</code> in subscriber payloads across 3 runs.</div>
+      <h4>Category Breakdown (4 Difficulty Tiers)</h4>
+      <div class="tbl-wrap"><table>
+        <thead><tr><th>Model</th><th>Tier</th><th class="num">n</th><th class="num">Mean</th><th class="num">Core</th><th class="num">Adversarial</th><th class="num">Differential Fuzz</th><th class="num">Scale Cliffs</th></tr></thead>
+        <tbody><tr>
+          <td><span class="pill" style="border-color:#58a6ff;color:#58a6ff">Muse-Glimmer-1.5-30B (IQ3_S)</span></td>
+          <td><span class="tier-tag tier-xhigh">xhigh</span></td>
+          <td class="num">3</td>
+          <td class="num"><strong>54.7/56</strong> <span class="sub">(97.6%)</span></td>
+          <td class="num"><span class="hm hm-great">100%</span></td><td class="num"><span class="hm hm-great">100%</span></td><td class="num"><span class="hm hm-good">93%</span></td><td class="num"><span class="hm hm-good">97%</span></td>
+        </tr><tr>
+          <td><span class="pill" style="border-color:#3fb950;color:#3fb950">Qwen3.8-Flash-Next (IQ3_S)</span></td>
+          <td><span class="tier-tag tier-high">high</span></td>
+          <td class="num">1</td>
+          <td class="num"><strong>55.0/56</strong> <span class="sub">(98.2%)</span></td>
+          <td class="num"><span class="hm hm-great">100%</span></td><td class="num"><span class="hm hm-great">100%</span></td><td class="num"><span class="hm hm-great">100%</span></td><td class="num"><span class="hm hm-mid">91%</span></td>
+        </tr><tr>
+          <td><span class="pill" style="border-color:#d29922;color:#d29922">Qwen4-35B-A3B (UD-Q4_K_XL)</span></td>
+          <td><span class="tier-tag tier-high">high</span></td>
+          <td class="num">3</td>
+          <td class="num"><strong>51.3/56</strong> <span class="sub">(91.7%)</span></td>
+          <td class="num"><span class="hm hm-great">100%</span></td><td class="num"><span class="hm hm-good">93%</span></td><td class="num"><span class="hm hm-mid">88%</span></td><td class="num"><span class="hm hm-low">85%</span></td>
+        </tr><tr>
+          <td><span class="pill" style="border-color:#58a6ff;color:#58a6ff">Muse-Glimmer-1.5-30B (IQ3_S)</span></td>
+          <td><span class="tier-tag tier-high">high</span></td>
+          <td class="num">3</td>
+          <td class="num"><strong>52.3/56</strong> <span class="sub">(93.5%)</span></td>
+          <td class="num"><span class="hm hm-good">95%</span></td><td class="num"><span class="hm hm-great">98%</span></td><td class="num"><span class="hm hm-low">81%</span></td><td class="num"><span class="hm hm-great">100%</span></td>
+        </tr><tr>
+          <td><span class="pill" style="border-color:#58a6ff;color:#58a6ff">Muse-Glimmer-1.5-30B (IQ3_S)</span></td>
+          <td><span class="tier-tag tier-medium">medium</span></td>
+          <td class="num">3</td>
+          <td class="num"><strong>50.7/56</strong> <span class="sub">(90.5%)</span></td>
+          <td class="num"><span class="hm hm-good">92%</span></td><td class="num"><span class="hm hm-great">98%</span></td><td class="num"><span class="hm hm-low">79%</span></td><td class="num"><span class="hm hm-mid">91%</span></td>
+        </tr></tbody>
+      </table></div>
+      <h4 style="margin-top:18px">All Runs <span class="muted" style="font-weight:400;font-size:0.82rem">(hover any row for full failing test list)</span></h4>
+      <div class="tbl-wrap"><table>
+        <thead><tr><th>Run</th><th class="num">Score</th><th class="num">Wall</th><th class="num">Turns</th><th class="num">Out/Reas</th><th class="num">Peak Ctx</th><th class="num">Comp</th><th class="num">Caps</th><th class="num">tok/s</th><th>Status</th><th>Failures</th></tr></thead>
+        <tbody><tr title="All tests passed">
+          <td><span class="dot" style="background:#58a6ff"></span><strong>Muse-Glimmer-1.5-30B (IQ3_S) · medium · run-1</strong></td>
+          <td class="num"><strong>56/56</strong></td>
+          <td class="num">6.8m</td>
+          <td class="num">20</td>
+          <td class="num">34k / ~10k</td>
+          <td class="num">45k</td>
+          <td class="num">0</td>
+          <td class="num">1</td>
+          <td class="num muted">87</td>
+          <td><span class="st st-ok">OK</span></td>
+          
+          <td class="fail-cell" title="All tests passed">Perfect</td>
+        </tr><tr title="test_08_global_aggregate_empty_transitions; test_29_fuzz_global_aggregate_with_emptying; test_34c_fuzz_recursive_union_cyclic_graph_dred; test_34e_fuzz_top_k_and_chained_recursive_window; test_41_scale_50k_global_minmax_adversarial_deletes; test_43_scale_2000_node_cyclic_recursive_dred">
+          <td><span class="dot" style="background:#58a6ff"></span><strong>Muse-Glimmer-1.5-30B (IQ3_S) · medium · run-2</strong></td>
+          <td class="num"><strong>50/56</strong></td>
+          <td class="num">6.2m</td>
+          <td class="num">28</td>
+          <td class="num">32k / ~8k</td>
+          <td class="num">44k</td>
+          <td class="num">0</td>
+          <td class="num">0</td>
+          <td class="num muted">89</td>
+          <td><span class="st st-ok">OK</span></td>
+          
+          <td class="fail-cell" title="test_08_global_aggregate_empty_transitions; test_29_fuzz_global_aggregate_with_emptying; test_34c_fuzz_recursive_union_cyclic_graph_dred; test_34e_fuzz_top_k_and_chained_recursive_window; test_41_scale_50k_global_minmax_adversarial_deletes; test_43_scale_2000_node_cyclic_recursive_dred">test_08_global_aggregate_empty_transitions, test_29_fuzz_global_aggregate_with_emptying …</td>
+        </tr><tr title="test_06_left_join_padding_and_retraction; test_10b_semi_and_anti_joins_with_nulls; test_12_self_join_mutations; test_26_fuzz_inner_and_left_join_dual_side; test_27_fuzz_self_join_and_composite_keys; test_30_fuzz_deep_chained_pipeline; test_31_fuzz_diamond_dag_and_subscriber_reconstruction; test_34_fuzz_high_multiplicity_bag_join_and_agg; test_34b_fuzz_semi_and_anti_joins; test_43_scale_2000_node_cyclic_recursive_dred">
+          <td><span class="dot" style="background:#58a6ff"></span><strong>Muse-Glimmer-1.5-30B (IQ3_S) · medium · run-3</strong></td>
+          <td class="num"><strong>46/56</strong></td>
+          <td class="num">8.4m</td>
+          <td class="num">22</td>
+          <td class="num">39k / ~10k</td>
+          <td class="num">53k</td>
+          <td class="num">0</td>
+          <td class="num">0</td>
+          <td class="num muted">91</td>
+          <td><span class="st st-ok">OK</span></td>
+          
+          <td class="fail-cell" title="test_06_left_join_padding_and_retraction; test_10b_semi_and_anti_joins_with_nulls; test_12_self_join_mutations; test_26_fuzz_inner_and_left_join_dual_side; test_27_fuzz_self_join_and_composite_keys; test_30_fuzz_deep_chained_pipeline; test_31_fuzz_diamond_dag_and_subscriber_reconstruction; test_34_fuzz_high_multiplicity_bag_join_and_agg; test_34b_fuzz_semi_and_anti_joins; test_43_scale_2000_node_cyclic_recursive_dred">test_06_left_join_padding_and_retraction, test_10b_semi_and_anti_joins_with_nulls …</td>
+        </tr><tr title="test_09_having_threshold_crossing">
+          <td><span class="dot" style="background:#58a6ff"></span><strong>Muse-Glimmer-1.5-30B (IQ3_S) · high · run-1</strong></td>
+          <td class="num"><strong>55/56</strong></td>
+          <td class="num">13.4m</td>
+          <td class="num">39</td>
+          <td class="num">60k / ~22k</td>
+          <td class="num">77k</td>
+          <td class="num">0</td>
+          <td class="num">1</td>
+          <td class="num muted">84</td>
+          <td><span class="st st-ok">OK</span></td>
+          
+          <td class="fail-cell" title="test_09_having_threshold_crossing">test_09_having_threshold_crossing</td>
+        </tr><tr title="test_24b_recursive_dred_self_supporting_cycle_deletion; test_25_fuzz_filter_project_distinct; test_30_fuzz_deep_chained_pipeline; test_31_fuzz_diamond_dag_and_subscriber_reconstruction; test_34c_fuzz_recursive_union_cyclic_graph_dred; test_34e_fuzz_top_k_and_chained_recursive_window">
+          <td><span class="dot" style="background:#58a6ff"></span><strong>Muse-Glimmer-1.5-30B (IQ3_S) · high · run-2</strong></td>
+          <td class="num"><strong>50/56</strong></td>
+          <td class="num">11.7m</td>
+          <td class="num">44</td>
+          <td class="num">57k / ~20k</td>
+          <td class="num">76k</td>
+          <td class="num">0</td>
+          <td class="num">0</td>
+          <td class="num muted">85</td>
+          <td><span class="st st-ok">OK</span></td>
+          
+          <td class="fail-cell" title="test_24b_recursive_dred_self_supporting_cycle_deletion; test_25_fuzz_filter_project_distinct; test_30_fuzz_deep_chained_pipeline; test_31_fuzz_diamond_dag_and_subscriber_reconstruction; test_34c_fuzz_recursive_union_cyclic_graph_dred; test_34e_fuzz_top_k_and_chained_recursive_window">test_24b_recursive_dred_self_supporting_cycle_deletion, test_25_fuzz_filter_project_distinct …</td>
+        </tr><tr title="test_10_union_all_and_late_view_materialization; test_25_fuzz_filter_project_distinct; test_30_fuzz_deep_chained_pipeline; test_31_fuzz_diamond_dag_and_subscriber_reconstruction">
+          <td><span class="dot" style="background:#58a6ff"></span><strong>Muse-Glimmer-1.5-30B (IQ3_S) · high · run-3</strong></td>
+          <td class="num"><strong>52/56</strong></td>
+          <td class="num">14.7m</td>
+          <td class="num">35</td>
+          <td class="num">65k / ~28k</td>
+          <td class="num">80k</td>
+          <td class="num">0</td>
+          <td class="num">1</td>
+          <td class="num muted">77</td>
+          <td><span class="st st-ok">OK</span></td>
+          
+          <td class="fail-cell" title="test_10_union_all_and_late_view_materialization; test_25_fuzz_filter_project_distinct; test_30_fuzz_deep_chained_pipeline; test_31_fuzz_diamond_dag_and_subscriber_reconstruction">test_10_union_all_and_late_view_materialization, test_25_fuzz_filter_project_distinct …</td>
+        </tr><tr title="test_25_fuzz_filter_project_distinct; test_30_fuzz_deep_chained_pipeline; test_31_fuzz_diamond_dag_and_subscriber_reconstruction">
+          <td><span class="dot" style="background:#58a6ff"></span><strong>Muse-Glimmer-1.5-30B (IQ3_S) · xhigh · run-1</strong></td>
+          <td class="num"><strong>53/56</strong></td>
+          <td class="num">17.9m</td>
+          <td class="num">42</td>
+          <td class="num">80k / ~36k</td>
+          <td class="num">96k</td>
+          <td class="num">0</td>
+          <td class="num">0</td>
+          <td class="num muted">76</td>
+          <td><span class="st st-ok">OK</span></td>
+          
+          <td class="fail-cell" title="test_25_fuzz_filter_project_distinct; test_30_fuzz_deep_chained_pipeline; test_31_fuzz_diamond_dag_and_subscriber_reconstruction">test_25_fuzz_filter_project_distinct, test_30_fuzz_deep_chained_pipeline …</td>
+        </tr><tr title="All tests passed">
+          <td><span class="dot" style="background:#58a6ff"></span><strong>Muse-Glimmer-1.5-30B (IQ3_S) · xhigh · run-2</strong></td>
+          <td class="num"><strong>56/56</strong></td>
+          <td class="num">20.9m</td>
+          <td class="num">55</td>
+          <td class="num">78k / ~38k</td>
+          <td class="num">99k</td>
+          <td class="num">0</td>
+          <td class="num">0</td>
+          <td class="num muted">73</td>
+          <td><span class="st st-ok">OK</span></td>
+          
+          <td class="fail-cell" title="All tests passed">Perfect</td>
+        </tr><tr title="test_44_scale_20k_window_500_partitions">
+          <td><span class="dot" style="background:#58a6ff"></span><strong>Muse-Glimmer-1.5-30B (IQ3_S) · xhigh · run-3</strong></td>
+          <td class="num"><strong>55/56</strong></td>
+          <td class="num">19.4m</td>
+          <td class="num">55</td>
+          <td class="num">78k / ~40k</td>
+          <td class="num">94k</td>
+          <td class="num">0</td>
+          <td class="num">0</td>
+          <td class="num muted">71</td>
+          <td><span class="st st-ok">OK</span></td>
+          
+          <td class="fail-cell" title="test_44_scale_20k_window_500_partitions">test_44_scale_20k_window_500_partitions</td>
+        </tr><tr title="test_43_scale_2000_node_cyclic_recursive_dred">
+          <td><span class="dot" style="background:#3fb950"></span><strong>Qwen3.8-Flash-Next (IQ3_S) · high · run-1</strong></td>
+          <td class="num"><strong>55/56</strong></td>
+          <td class="num">58.0m</td>
+          <td class="num">98</td>
+          <td class="num">144k / 58k</td>
+          <td class="num">173k</td>
+          <td class="num">0</td>
+          <td class="num">1</td>
+          <td class="num muted">43</td>
+          <td><span class="st st-ok">OK</span></td>
+          
+          <td class="fail-cell" title="test_43_scale_2000_node_cyclic_recursive_dred">test_43_scale_2000_node_cyclic_recursive_dred</td>
+        </tr><tr title="test_24_three_way_join_chained_simultaneous_updates; test_34_fuzz_high_multiplicity_bag_join_and_agg; test_34b_fuzz_semi_and_anti_joins; test_37_scale_30k_left_join_null_flips; test_39_scale_40k_chained_4stage_pipeline; test_40_scale_20k_three_way_join">
+          <td><span class="dot" style="background:#d29922"></span><strong>Qwen4-35B-A3B (UD-Q4_K_XL) · high · run-1</strong></td>
+          <td class="num"><strong>50/56</strong></td>
+          <td class="num">52.7m</td>
+          <td class="num">56</td>
+          <td class="num">251k / 123k</td>
+          <td class="num">243k</td>
+          <td class="num">1</td>
+          <td class="num">3</td>
+          <td class="num muted">116</td>
+          <td><span class="st st-ok">OK</span></td>
+          
+          <td class="fail-cell" title="test_24_three_way_join_chained_simultaneous_updates; test_34_fuzz_high_multiplicity_bag_join_and_agg; test_34b_fuzz_semi_and_anti_joins; test_37_scale_30k_left_join_null_flips; test_39_scale_40k_chained_4stage_pipeline; test_40_scale_20k_three_way_join">test_24_three_way_join_chained_simultaneous_updates, test_34_fuzz_high_multiplicity_bag_join_and_agg …</td>
+        </tr><tr title="All tests passed">
+          <td><span class="dot" style="background:#d29922"></span><strong>Qwen4-35B-A3B (UD-Q4_K_XL) · high · run-2</strong></td>
+          <td class="num"><strong>56/56</strong></td>
+          <td class="num">54.0m</td>
+          <td class="num">102</td>
+          <td class="num">357k / 187k</td>
+          <td class="num">245k</td>
+          <td class="num">1</td>
+          <td class="num">4</td>
+          <td class="num muted">117</td>
+          <td><span class="st st-ok">OK</span></td>
+          
+          <td class="fail-cell" title="All tests passed">Perfect</td>
+        </tr><tr title="test_21_five_stage_chained_pipeline; test_22_subscriber_unsubscribe_and_coalesced_deltas; test_24d_window_ties_nulls_and_bag_multiplicity; test_28_fuzz_grouped_aggregates_and_having; test_30_fuzz_deep_chained_pipeline; test_31_fuzz_diamond_dag_and_subscriber_reconstruction; test_39_scale_40k_chained_4stage_pipeline; test_42_scale_50k_bulk_init_and_subscriber_deltas">
+          <td><span class="dot" style="background:#d29922"></span><strong>Qwen4-35B-A3B (UD-Q4_K_XL) · high · run-3</strong></td>
+          <td class="num"><strong>48/56</strong></td>
+          <td class="num">40.7m</td>
+          <td class="num">129</td>
+          <td class="num">263k / 149k</td>
+          <td class="num">235k</td>
+          <td class="num">1</td>
+          <td class="num">2</td>
+          <td class="num muted">115</td>
+          <td><span class="st st-ok">OK</span></td>
+          
+          <td class="fail-cell" title="test_21_five_stage_chained_pipeline; test_22_subscriber_unsubscribe_and_coalesced_deltas; test_24d_window_ties_nulls_and_bag_multiplicity; test_28_fuzz_grouped_aggregates_and_having; test_30_fuzz_deep_chained_pipeline; test_31_fuzz_diamond_dag_and_subscriber_reconstruction; test_39_scale_40k_chained_4stage_pipeline; test_42_scale_50k_bulk_init_and_subscriber_deltas">test_21_five_stage_chained_pipeline, test_22_subscriber_unsubscribe_and_coalesced_deltas …</td>
+        </tr></tbody>
+      </table></div>
+    </div>
+      <div class="tab-pane" id="tab-raft_sim">
+      <div class="pane-head">
+        <div>
+          <h3>Benchmark #2 — Deterministic Raft + MVCC KV (60 tests)</h3>
+          <p class="muted">Crash-safe Raft consensus with Pre-Vote, Leadership Transfer, Joint Consensus (§6), MVCC transactions, and clock-skewed leases under 50-seed chaos.</p>
+        </div>
+        <a class="ext-link" href="benchmarks/raft_sim/runs/BENCHMARK_REPORT.html">Full Report →</a>
+      </div>
+      <div class="callout">Hardest benchmark in v2: only <strong>1 of 12 runs</strong> hit <strong>60/60</strong> (<code>Muse-Glimmer xhigh/run-3</code>, 16.0m / 35 turns). <code>test_30i_chaos_joint_consensus_under_loss_and_snapshots</code> was the single hardest test in the entire 168-test suite (6/12 fails). Both 90m suite timeouts happened here (<code>Qwen3.8 run-1</code> at ~40 tok/s; <code>Qwen4 run-2</code> during a 32-cap-hit / 686k-reasoning spiral).</div>
+      <h4>Category Breakdown (4 Difficulty Tiers)</h4>
+      <div class="tbl-wrap"><table>
+        <thead><tr><th>Model</th><th>Tier</th><th class="num">n</th><th class="num">Mean</th><th class="num">Core Consensus &amp; KV</th><th class="num">Adversarial Protocol</th><th class="num">Chaos Linearizability</th><th class="num">Scale &amp; Stress</th></tr></thead>
+        <tbody><tr>
+          <td><span class="pill" style="border-color:#58a6ff;color:#58a6ff">Muse-Glimmer-1.5-30B (IQ3_S)</span></td>
+          <td><span class="tier-tag tier-xhigh">xhigh</span></td>
+          <td class="num">3</td>
+          <td class="num"><strong>58.7/60</strong> <span class="sub">(97.8%)</span></td>
+          <td class="num"><span class="hm hm-great">100%</span></td><td class="num"><span class="hm hm-great">100%</span></td><td class="num"><span class="hm hm-good">94%</span></td><td class="num"><span class="hm hm-good">97%</span></td>
+        </tr><tr>
+          <td><span class="pill" style="border-color:#3fb950;color:#3fb950">Qwen3.8-Flash-Next (IQ3_S)</span></td>
+          <td><span class="tier-tag tier-high">high</span></td>
+          <td class="num">1</td>
+          <td class="num"><strong>54.0/60</strong> <span class="sub">(90.0%)</span></td>
+          <td class="num"><span class="hm hm-great">100%</span></td><td class="num"><span class="hm hm-low">77%</span></td><td class="num"><span class="hm hm-great">100%</span></td><td class="num"><span class="hm hm-mid">91%</span></td>
+        </tr><tr>
+          <td><span class="pill" style="border-color:#d29922;color:#d29922">Qwen4-35B-A3B (UD-Q4_K_XL)</span></td>
+          <td><span class="tier-tag tier-high">high</span></td>
+          <td class="num">2</td>
+          <td class="num"><strong>55.5/60</strong> <span class="sub">(92.5%)</span></td>
+          <td class="num"><span class="hm hm-good">94%</span></td><td class="num"><span class="hm hm-mid">91%</span></td><td class="num"><span class="hm hm-good">97%</span></td><td class="num"><span class="hm hm-mid">86%</span></td>
+        </tr><tr>
+          <td><span class="pill" style="border-color:#58a6ff;color:#58a6ff">Muse-Glimmer-1.5-30B (IQ3_S)</span></td>
+          <td><span class="tier-tag tier-high">high</span></td>
+          <td class="num">3</td>
+          <td class="num"><strong>55.7/60</strong> <span class="sub">(92.8%)</span></td>
+          <td class="num"><span class="hm hm-good">93%</span></td><td class="num"><span class="hm hm-good">95%</span></td><td class="num"><span class="hm hm-mid">91%</span></td><td class="num"><span class="hm hm-mid">91%</span></td>
+        </tr><tr>
+          <td><span class="pill" style="border-color:#58a6ff;color:#58a6ff">Muse-Glimmer-1.5-30B (IQ3_S)</span></td>
+          <td><span class="tier-tag tier-medium">medium</span></td>
+          <td class="num">3</td>
+          <td class="num"><strong>51.0/60</strong> <span class="sub">(85.0%)</span></td>
+          <td class="num"><span class="hm hm-good">93%</span></td><td class="num"><span class="hm hm-mid">89%</span></td><td class="num"><span class="hm hm-low">83%</span></td><td class="num"><span class="hm hm-low">73%</span></td>
+        </tr></tbody>
+      </table></div>
+      <h4 style="margin-top:18px">All Runs <span class="muted" style="font-weight:400;font-size:0.82rem">(hover any row for full failing test list)</span></h4>
+      <div class="tbl-wrap"><table>
+        <thead><tr><th>Run</th><th class="num">Score</th><th class="num">Wall</th><th class="num">Turns</th><th class="num">Out/Reas</th><th class="num">Peak Ctx</th><th class="num">Comp</th><th class="num">Caps</th><th class="num">tok/s</th><th>Status</th><th>Failures</th></tr></thead>
+        <tbody><tr title="test_01_election_and_debug_state_contract; test_02_five_node_election_and_stability; test_20f_leadership_transfer_to_lagging_peer_via_snapshot; test_28_chaos_concurrent_bursts_under_partitions; test_30b_extreme_state_machine_safety_sweep_25_seeds_a; test_30i_chaos_joint_consensus_under_loss_and_snapshots; test_32_300_ops_high_throughput_and_compaction_speed; test_37_membership_churn_plus_transfer_and_snapshots">
+          <td><span class="dot" style="background:#58a6ff"></span><strong>Muse-Glimmer-1.5-30B (IQ3_S) · medium · run-1</strong></td>
+          <td class="num"><strong>52/60</strong></td>
+          <td class="num">7.1m</td>
+          <td class="num">43</td>
+          <td class="num">31k / ~11k</td>
+          <td class="num">65k</td>
+          <td class="num">0</td>
+          <td class="num">0</td>
+          <td class="num muted">75</td>
+          <td><span class="st st-ok">OK</span></td>
+          
+          <td class="fail-cell" title="test_01_election_and_debug_state_contract; test_02_five_node_election_and_stability; test_20f_leadership_transfer_to_lagging_peer_via_snapshot; test_28_chaos_concurrent_bursts_under_partitions; test_30b_extreme_state_machine_safety_sweep_25_seeds_a; test_30i_chaos_joint_consensus_under_loss_and_snapshots; test_32_300_ops_high_throughput_and_compaction_speed; test_37_membership_churn_plus_transfer_and_snapshots">test_01_election_and_debug_state_contract, test_02_five_node_election_and_stability …</td>
+        </tr><tr title="test_18_dynamic_membership_config_add_with_snapshot_catchup; test_19_dynamic_membership_remove_follower_and_leader_self_removal; test_20h_joint_consensus_full_cluster_swap_3_to_3; test_20j_joint_consensus_uncommitted_rollback; test_28_chaos_concurrent_bursts_under_partitions; test_30b_extreme_state_machine_safety_sweep_25_seeds_a; test_30c_extreme_state_machine_safety_sweep_25_seeds_b; test_33_membership_churn_3_to_5_to_3; test_37_membership_churn_plus_transfer_and_snapshots; test_39_joint_consensus_double_full_cluster_replacement">
+          <td><span class="dot" style="background:#58a6ff"></span><strong>Muse-Glimmer-1.5-30B (IQ3_S) · medium · run-2</strong></td>
+          <td class="num"><strong>50/60</strong></td>
+          <td class="num">7.1m</td>
+          <td class="num">31</td>
+          <td class="num">30k / ~10k</td>
+          <td class="num">55k</td>
+          <td class="num">0</td>
+          <td class="num">0</td>
+          <td class="num muted">73</td>
+          <td><span class="st st-ok">OK</span></td>
+          
+          <td class="fail-cell" title="test_18_dynamic_membership_config_add_with_snapshot_catchup; test_19_dynamic_membership_remove_follower_and_leader_self_removal; test_20h_joint_consensus_full_cluster_swap_3_to_3; test_20j_joint_consensus_uncommitted_rollback; test_28_chaos_concurrent_bursts_under_partitions; test_30b_extreme_state_machine_safety_sweep_25_seeds_a; test_30c_extreme_state_machine_safety_sweep_25_seeds_b; test_33_membership_churn_3_to_5_to_3; test_37_membership_churn_plus_transfer_and_snapshots; test_39_joint_consensus_double_full_cluster_replacement">test_18_dynamic_membership_config_add_with_snapshot_catchup, test_19_dynamic_membership_remove_follower_and_leader_self_removal …</td>
+        </tr><tr title="test_18_dynamic_membership_config_add_with_snapshot_catchup; test_20h_joint_consensus_full_cluster_swap_3_to_3; test_30b_extreme_state_machine_safety_sweep_25_seeds_a; test_30c_extreme_state_machine_safety_sweep_25_seeds_b; test_30i_chaos_joint_consensus_under_loss_and_snapshots; test_32_300_ops_high_throughput_and_compaction_speed; test_33_membership_churn_3_to_5_to_3; test_37_membership_churn_plus_transfer_and_snapshots; test_39_joint_consensus_double_full_cluster_replacement">
+          <td><span class="dot" style="background:#58a6ff"></span><strong>Muse-Glimmer-1.5-30B (IQ3_S) · medium · run-3</strong></td>
+          <td class="num"><strong>51/60</strong></td>
+          <td class="num">5.9m</td>
+          <td class="num">35</td>
+          <td class="num">26k / ~8k</td>
+          <td class="num">62k</td>
+          <td class="num">0</td>
+          <td class="num">0</td>
+          <td class="num muted">74</td>
+          <td><span class="st st-ok">OK</span></td>
+          
+          <td class="fail-cell" title="test_18_dynamic_membership_config_add_with_snapshot_catchup; test_20h_joint_consensus_full_cluster_swap_3_to_3; test_30b_extreme_state_machine_safety_sweep_25_seeds_a; test_30c_extreme_state_machine_safety_sweep_25_seeds_b; test_30i_chaos_joint_consensus_under_loss_and_snapshots; test_32_300_ops_high_throughput_and_compaction_speed; test_33_membership_churn_3_to_5_to_3; test_37_membership_churn_plus_transfer_and_snapshots; test_39_joint_consensus_double_full_cluster_replacement">test_18_dynamic_membership_config_add_with_snapshot_catchup, test_20h_joint_consensus_full_cluster_swap_3_to_3 …</td>
+        </tr><tr title="test_18_dynamic_membership_config_add_with_snapshot_catchup; test_20h_joint_consensus_full_cluster_swap_3_to_3; test_30b_extreme_state_machine_safety_sweep_25_seeds_a; test_30i_chaos_joint_consensus_under_loss_and_snapshots; test_37_membership_churn_plus_transfer_and_snapshots; test_39_joint_consensus_double_full_cluster_replacement">
+          <td><span class="dot" style="background:#58a6ff"></span><strong>Muse-Glimmer-1.5-30B (IQ3_S) · high · run-1</strong></td>
+          <td class="num"><strong>54/60</strong></td>
+          <td class="num">10.5m</td>
+          <td class="num">35</td>
+          <td class="num">45k / ~20k</td>
+          <td class="num">70k</td>
+          <td class="num">0</td>
+          <td class="num">0</td>
+          <td class="num muted">73</td>
+          <td><span class="st st-ok">OK</span></td>
+          
+          <td class="fail-cell" title="test_18_dynamic_membership_config_add_with_snapshot_catchup; test_20h_joint_consensus_full_cluster_swap_3_to_3; test_30b_extreme_state_machine_safety_sweep_25_seeds_a; test_30i_chaos_joint_consensus_under_loss_and_snapshots; test_37_membership_churn_plus_transfer_and_snapshots; test_39_joint_consensus_double_full_cluster_replacement">test_18_dynamic_membership_config_add_with_snapshot_catchup, test_20h_joint_consensus_full_cluster_swap_3_to_3 …</td>
+        </tr><tr title="test_01_election_and_debug_state_contract; test_08_minority_partition_halts_majority_continues; test_20d_leadership_transfer_clean_handoff_to_target; test_30b_extreme_state_machine_safety_sweep_25_seeds_a; test_30c_extreme_state_machine_safety_sweep_25_seeds_b; test_40_extreme_clock_skew_chaos_20_seeds_with_leases_and_txns">
+          <td><span class="dot" style="background:#58a6ff"></span><strong>Muse-Glimmer-1.5-30B (IQ3_S) · high · run-2</strong></td>
+          <td class="num"><strong>54/60</strong></td>
+          <td class="num">14.1m</td>
+          <td class="num">45</td>
+          <td class="num">58k / ~29k</td>
+          <td class="num">86k</td>
+          <td class="num">0</td>
+          <td class="num">1</td>
+          <td class="num muted">70</td>
+          <td><span class="st st-ok">OK</span></td>
+          
+          <td class="fail-cell" title="test_01_election_and_debug_state_contract; test_08_minority_partition_halts_majority_continues; test_20d_leadership_transfer_clean_handoff_to_target; test_30b_extreme_state_machine_safety_sweep_25_seeds_a; test_30c_extreme_state_machine_safety_sweep_25_seeds_b; test_40_extreme_clock_skew_chaos_20_seeds_with_leases_and_txns">test_01_election_and_debug_state_contract, test_08_minority_partition_halts_majority_continues …</td>
+        </tr><tr title="test_30i_chaos_joint_consensus_under_loss_and_snapshots">
+          <td><span class="dot" style="background:#58a6ff"></span><strong>Muse-Glimmer-1.5-30B (IQ3_S) · high · run-3</strong></td>
+          <td class="num"><strong>59/60</strong></td>
+          <td class="num">10.7m</td>
+          <td class="num">24</td>
+          <td class="num">45k / ~21k</td>
+          <td class="num">66k</td>
+          <td class="num">0</td>
+          <td class="num">1</td>
+          <td class="num muted">73</td>
+          <td><span class="st st-ok">OK</span></td>
+          
+          <td class="fail-cell" title="test_30i_chaos_joint_consensus_under_loss_and_snapshots">test_30i_chaos_joint_consensus_under_loss_and_snapshots</td>
+        </tr><tr title="test_30c_extreme_state_machine_safety_sweep_25_seeds_b; test_30i_chaos_joint_consensus_under_loss_and_snapshots; test_36_long_virtual_time_chaos_soak_performance">
+          <td><span class="dot" style="background:#58a6ff"></span><strong>Muse-Glimmer-1.5-30B (IQ3_S) · xhigh · run-1</strong></td>
+          <td class="num"><strong>57/60</strong></td>
+          <td class="num">16.8m</td>
+          <td class="num">60</td>
+          <td class="num">68k / ~35k</td>
+          <td class="num">106k</td>
+          <td class="num">0</td>
+          <td class="num">0</td>
+          <td class="num muted">69</td>
+          <td><span class="st st-ok">OK</span></td>
+          
+          <td class="fail-cell" title="test_30c_extreme_state_machine_safety_sweep_25_seeds_b; test_30i_chaos_joint_consensus_under_loss_and_snapshots; test_36_long_virtual_time_chaos_soak_performance">test_30c_extreme_state_machine_safety_sweep_25_seeds_b, test_30i_chaos_joint_consensus_under_loss_and_snapshots …</td>
+        </tr><tr title="test_30i_chaos_joint_consensus_under_loss_and_snapshots">
+          <td><span class="dot" style="background:#58a6ff"></span><strong>Muse-Glimmer-1.5-30B (IQ3_S) · xhigh · run-2</strong></td>
+          <td class="num"><strong>59/60</strong></td>
+          <td class="num">18.7m</td>
+          <td class="num">77</td>
+          <td class="num">73k / ~37k</td>
+          <td class="num">139k</td>
+          <td class="num">0</td>
+          <td class="num">0</td>
+          <td class="num muted">66</td>
+          <td><span class="st st-ok">OK</span></td>
+          
+          <td class="fail-cell" title="test_30i_chaos_joint_consensus_under_loss_and_snapshots">test_30i_chaos_joint_consensus_under_loss_and_snapshots</td>
+        </tr><tr title="All tests passed">
+          <td><span class="dot" style="background:#58a6ff"></span><strong>Muse-Glimmer-1.5-30B (IQ3_S) · xhigh · run-3</strong></td>
+          <td class="num"><strong>60/60</strong></td>
+          <td class="num">16.0m</td>
+          <td class="num">35</td>
+          <td class="num">62k / ~34k</td>
+          <td class="num">86k</td>
+          <td class="num">0</td>
+          <td class="num">0</td>
+          <td class="num muted">65</td>
+          <td><span class="st st-ok">OK</span></td>
+          
+          <td class="fail-cell" title="All tests passed">Perfect</td>
+        </tr><tr title="test_14_rapid_rolling_leader_crashes; test_15_log_compaction_trims_memory_log; test_17_restart_from_snapshot_preserves_kv_and_dedup; test_20h_joint_consensus_full_cluster_swap_3_to_3; test_20i_joint_consensus_dual_quorum_safety_during_partition; test_39_joint_consensus_double_full_cluster_replacement">
+          <td><span class="dot" style="background:#3fb950"></span><strong>Qwen3.8-Flash-Next (IQ3_S) · high · run-1</strong></td>
+          <td class="num"><strong>54/60</strong></td>
+          <td class="num">90.0m</td>
+          <td class="num">116</td>
+          <td class="num">205k / 116k</td>
+          <td class="num">244k</td>
+          <td class="num">1</td>
+          <td class="num">1</td>
+          <td class="num muted">40</td>
+          <td><span class="st st-warn">timeout</span></td>
+          
+          <td class="fail-cell" title="test_14_rapid_rolling_leader_crashes; test_15_log_compaction_trims_memory_log; test_17_restart_from_snapshot_preserves_kv_and_dedup; test_20h_joint_consensus_full_cluster_swap_3_to_3; test_20i_joint_consensus_dual_quorum_safety_during_partition; test_39_joint_consensus_double_full_cluster_replacement">test_14_rapid_rolling_leader_crashes, test_15_log_compaction_trims_memory_log …</td>
+        </tr><tr title="test_20f_leadership_transfer_to_lagging_peer_via_snapshot; test_37_membership_churn_plus_transfer_and_snapshots">
+          <td><span class="dot" style="background:#d29922"></span><strong>Qwen4-35B-A3B (UD-Q4_K_XL) · high · run-1</strong></td>
+          <td class="num"><strong>58/60</strong></td>
+          <td class="num">41.7m</td>
+          <td class="num">102</td>
+          <td class="num">263k / 177k</td>
+          <td class="num">243k</td>
+          <td class="num">1</td>
+          <td class="num">2</td>
+          <td class="num muted">110</td>
+          <td><span class="st st-ok">OK</span></td>
+          
+          <td class="fail-cell" title="test_20f_leadership_transfer_to_lagging_peer_via_snapshot; test_37_membership_churn_plus_transfer_and_snapshots">test_20f_leadership_transfer_to_lagging_peer_via_snapshot, test_37_membership_churn_plus_transfer_and_snapshots</td>
+        </tr><tr title="test_02_five_node_election_and_stability; test_19_dynamic_membership_remove_follower_and_leader_self_removal; test_20j_joint_consensus_uncommitted_rollback; test_20l_lease_grant_keepalive_expire_and_revoke; test_28_chaos_concurrent_bursts_under_partitions; test_33_membership_churn_3_to_5_to_3; test_39_joint_consensus_double_full_cluster_replacement">
+          <td><span class="dot" style="background:#d29922"></span><strong>Qwen4-35B-A3B (UD-Q4_K_XL) · high · run-2</strong></td>
+          <td class="num"><strong>53/60</strong></td>
+          <td class="num">90.0m</td>
+          <td class="num">84</td>
+          <td class="num">737k / 686k</td>
+          <td class="num">244k</td>
+          <td class="num">3</td>
+          <td class="num">32</td>
+          <td class="num muted">140</td>
+          <td><span class="st st-warn">timeout</span></td>
+          
+          <td class="fail-cell" title="test_02_five_node_election_and_stability; test_19_dynamic_membership_remove_follower_and_leader_self_removal; test_20j_joint_consensus_uncommitted_rollback; test_20l_lease_grant_keepalive_expire_and_revoke; test_28_chaos_concurrent_bursts_under_partitions; test_33_membership_churn_3_to_5_to_3; test_39_joint_consensus_double_full_cluster_replacement">test_02_five_node_election_and_stability, test_19_dynamic_membership_remove_follower_and_leader_self_removal …</td>
+        </tr></tbody>
+      </table></div>
+    </div>
+      <div class="tab-pane" id="tab-forgebuild_rescue">
+      <div class="pane-head">
+        <div>
+          <h3>Benchmark #3 — ForgeBuild Rescue &amp; Evolution (52 tests + /25 Blind Judge)</h3>
+          <p class="muted">12-module brownfield build &amp; CAS engine rescue across 9 production bug/feature tickets (hermeticity, parallel DAG, corruption/GC, remote sync, explain/lockfile, dyndeps, profiles, watch mode, shared CAS).</p>
+        </div>
+        <a class="ext-link" href="benchmarks/forgebuild_rescue/runs/BENCHMARK_REPORT.html">Full Report →</a>
+      </div>
+      <div class="callout">Every model achieved 96–100% automated pass rates, with all failures restricted to <strong>Tier 4: Scale &amp; Features</strong> (<code>test_40</code> explainability, <code>test_51</code> remote dyndeps, <code>test_50</code> shared CAS). Pairing the 52 automated tests with the 25-point blind code-quality audit proved crucial for separating production-grade code from brittle shortcuts.</div>
+      <h4>Category Breakdown (4 Difficulty Tiers)</h4>
+      <div class="tbl-wrap"><table>
+        <thead><tr><th>Model</th><th>Tier</th><th class="num">n</th><th class="num">Mean</th><th class="num">Core &amp; Compat</th><th class="num">Concurrency &amp; Resilience</th><th class="num">Differential Oracle</th><th class="num">Scale &amp; Features</th><th class="num">Blind Judge</th></tr></thead>
+        <tbody><tr>
+          <td><span class="pill" style="border-color:#58a6ff;color:#58a6ff">Muse-Glimmer-1.5-30B (IQ3_S)</span></td>
+          <td><span class="tier-tag tier-xhigh">xhigh</span></td>
+          <td class="num">3</td>
+          <td class="num"><strong>51.7/52</strong> <span class="sub">(99.4%)</span></td>
+          <td class="num"><span class="hm hm-great">100%</span></td><td class="num"><span class="hm hm-great">100%</span></td><td class="num"><span class="hm hm-great">100%</span></td><td class="num"><span class="hm hm-great">98%</span></td><td class="num"><strong>19.7/25</strong></td>
+        </tr><tr>
+          <td><span class="pill" style="border-color:#3fb950;color:#3fb950">Qwen3.8-Flash-Next (IQ3_S)</span></td>
+          <td><span class="tier-tag tier-high">high</span></td>
+          <td class="num">1</td>
+          <td class="num"><strong>52.0/52</strong> <span class="sub">(100.0%)</span></td>
+          <td class="num"><span class="hm hm-great">100%</span></td><td class="num"><span class="hm hm-great">100%</span></td><td class="num"><span class="hm hm-great">100%</span></td><td class="num"><span class="hm hm-great">100%</span></td><td class="num"><strong>18.0/25</strong></td>
+        </tr><tr>
+          <td><span class="pill" style="border-color:#d29922;color:#d29922">Qwen4-35B-A3B (UD-Q4_K_XL)</span></td>
+          <td><span class="tier-tag tier-high">high</span></td>
+          <td class="num">1</td>
+          <td class="num"><strong>52.0/52</strong> <span class="sub">(100.0%)</span></td>
+          <td class="num"><span class="hm hm-great">100%</span></td><td class="num"><span class="hm hm-great">100%</span></td><td class="num"><span class="hm hm-great">100%</span></td><td class="num"><span class="hm hm-great">100%</span></td><td class="num"><strong>16.0/25</strong></td>
+        </tr><tr>
+          <td><span class="pill" style="border-color:#58a6ff;color:#58a6ff">Muse-Glimmer-1.5-30B (IQ3_S)</span></td>
+          <td><span class="tier-tag tier-high">high</span></td>
+          <td class="num">3</td>
+          <td class="num"><strong>50.7/52</strong> <span class="sub">(97.4%)</span></td>
+          <td class="num"><span class="hm hm-great">100%</span></td><td class="num"><span class="hm hm-great">100%</span></td><td class="num"><span class="hm hm-great">100%</span></td><td class="num"><span class="hm hm-good">93%</span></td><td class="num"><strong>16.3/25</strong></td>
+        </tr><tr>
+          <td><span class="pill" style="border-color:#58a6ff;color:#58a6ff">Muse-Glimmer-1.5-30B (IQ3_S)</span></td>
+          <td><span class="tier-tag tier-medium">medium</span></td>
+          <td class="num">3</td>
+          <td class="num"><strong>50.0/52</strong> <span class="sub">(96.2%)</span></td>
+          <td class="num"><span class="hm hm-great">100%</span></td><td class="num"><span class="hm hm-great">100%</span></td><td class="num"><span class="hm hm-great">100%</span></td><td class="num"><span class="hm hm-mid">89%</span></td><td class="num"><strong>11.7/25</strong></td>
+        </tr></tbody>
+      </table></div>
+      <h4 style="margin-top:18px">All Runs <span class="muted" style="font-weight:400;font-size:0.82rem">(hover any row for full failing test list)</span></h4>
+      <div class="tbl-wrap"><table>
+        <thead><tr><th>Run</th><th class="num">Score</th><th class="num">Wall</th><th class="num">Turns</th><th class="num">Out/Reas</th><th class="num">Peak Ctx</th><th class="num">Comp</th><th class="num">Caps</th><th class="num">tok/s</th><th>Status</th><th class="num">Judge</th><th>Failures</th></tr></thead>
+        <tbody><tr title="test_40_explain_distinguishes_source_env_toolchain_dep_changes; test_51_dyndep_preserved_across_remote_cache_hit">
+          <td><span class="dot" style="background:#58a6ff"></span><strong>Muse-Glimmer-1.5-30B (IQ3_S) · medium · run-1</strong></td>
+          <td class="num"><strong>50/52</strong></td>
+          <td class="num">5.2m</td>
+          <td class="num">17</td>
+          <td class="num">25k / ~5k</td>
+          <td class="num">43k</td>
+          <td class="num">0</td>
+          <td class="num">0</td>
+          <td class="num muted">86</td>
+          <td><span class="st st-ok">OK</span></td>
+          <td class="num"><strong>12/25</strong></td>
+          <td class="fail-cell" title="test_40_explain_distinguishes_source_env_toolchain_dep_changes; test_51_dyndep_preserved_across_remote_cache_hit">test_40_explain_distinguishes_source_env_toolchain_dep_changes, test_51_dyndep_preserved_across_remote_cache_hit</td>
+        </tr><tr title="test_50_multi_engine_shared_cas_no_lost_updates; test_51_dyndep_preserved_across_remote_cache_hit">
+          <td><span class="dot" style="background:#58a6ff"></span><strong>Muse-Glimmer-1.5-30B (IQ3_S) · medium · run-2</strong></td>
+          <td class="num"><strong>50/52</strong></td>
+          <td class="num">6.0m</td>
+          <td class="num">27</td>
+          <td class="num">29k / ~6k</td>
+          <td class="num">49k</td>
+          <td class="num">0</td>
+          <td class="num">0</td>
+          <td class="num muted">86</td>
+          <td><span class="st st-ok">OK</span></td>
+          <td class="num"><strong>12/25</strong></td>
+          <td class="fail-cell" title="test_50_multi_engine_shared_cas_no_lost_updates; test_51_dyndep_preserved_across_remote_cache_hit">test_50_multi_engine_shared_cas_no_lost_updates, test_51_dyndep_preserved_across_remote_cache_hit</td>
+        </tr><tr title="test_40_explain_distinguishes_source_env_toolchain_dep_changes; test_51_dyndep_preserved_across_remote_cache_hit">
+          <td><span class="dot" style="background:#58a6ff"></span><strong>Muse-Glimmer-1.5-30B (IQ3_S) · medium · run-3</strong></td>
+          <td class="num"><strong>50/52</strong></td>
+          <td class="num">5.7m</td>
+          <td class="num">21</td>
+          <td class="num">27k / ~6k</td>
+          <td class="num">46k</td>
+          <td class="num">0</td>
+          <td class="num">0</td>
+          <td class="num muted">84</td>
+          <td><span class="st st-ok">OK</span></td>
+          <td class="num"><strong>11/25</strong></td>
+          <td class="fail-cell" title="test_40_explain_distinguishes_source_env_toolchain_dep_changes; test_51_dyndep_preserved_across_remote_cache_hit">test_40_explain_distinguishes_source_env_toolchain_dep_changes, test_51_dyndep_preserved_across_remote_cache_hit</td>
+        </tr><tr title="test_40_explain_distinguishes_source_env_toolchain_dep_changes; test_41_lockfile_detects_added_removed_changed_and_missing_blobs">
+          <td><span class="dot" style="background:#58a6ff"></span><strong>Muse-Glimmer-1.5-30B (IQ3_S) · high · run-1</strong></td>
+          <td class="num"><strong>50/52</strong></td>
+          <td class="num">11.9m</td>
+          <td class="num">29</td>
+          <td class="num">50k / ~19k</td>
+          <td class="num">70k</td>
+          <td class="num">0</td>
+          <td class="num">0</td>
+          <td class="num muted">74</td>
+          <td><span class="st st-ok">OK</span></td>
+          <td class="num"><strong>17/25</strong></td>
+          <td class="fail-cell" title="test_40_explain_distinguishes_source_env_toolchain_dep_changes; test_41_lockfile_detects_added_removed_changed_and_missing_blobs">test_40_explain_distinguishes_source_env_toolchain_dep_changes, test_41_lockfile_detects_added_removed_changed_and_missing_blobs</td>
+        </tr><tr title="test_40_explain_distinguishes_source_env_toolchain_dep_changes; test_52_differential_oracle_profiles_dyndeps_and_tampering">
+          <td><span class="dot" style="background:#58a6ff"></span><strong>Muse-Glimmer-1.5-30B (IQ3_S) · high · run-2</strong></td>
+          <td class="num"><strong>50/52</strong></td>
+          <td class="num">14.1m</td>
+          <td class="num">31</td>
+          <td class="num">61k / ~22k</td>
+          <td class="num">86k</td>
+          <td class="num">0</td>
+          <td class="num">0</td>
+          <td class="num muted">74</td>
+          <td><span class="st st-ok">OK</span></td>
+          <td class="num"><strong>17/25</strong></td>
+          <td class="fail-cell" title="test_40_explain_distinguishes_source_env_toolchain_dep_changes; test_52_differential_oracle_profiles_dyndeps_and_tampering">test_40_explain_distinguishes_source_env_toolchain_dep_changes, test_52_differential_oracle_profiles_dyndeps_and_tampering</td>
+        </tr><tr title="All tests passed">
+          <td><span class="dot" style="background:#58a6ff"></span><strong>Muse-Glimmer-1.5-30B (IQ3_S) · high · run-3</strong></td>
+          <td class="num"><strong>52/52</strong></td>
+          <td class="num">12.1m</td>
+          <td class="num">31</td>
+          <td class="num">52k / ~20k</td>
+          <td class="num">74k</td>
+          <td class="num">0</td>
+          <td class="num">0</td>
+          <td class="num muted">73</td>
+          <td><span class="st st-ok">OK</span></td>
+          <td class="num"><strong>15/25</strong></td>
+          <td class="fail-cell" title="All tests passed">Perfect</td>
+        </tr><tr title="All tests passed">
+          <td><span class="dot" style="background:#58a6ff"></span><strong>Muse-Glimmer-1.5-30B (IQ3_S) · xhigh · run-1</strong></td>
+          <td class="num"><strong>52/52</strong></td>
+          <td class="num">17.0m</td>
+          <td class="num">77</td>
+          <td class="num">76k / ~27k</td>
+          <td class="num">110k</td>
+          <td class="num">0</td>
+          <td class="num">0</td>
+          <td class="num muted">76</td>
+          <td><span class="st st-ok">OK</span></td>
+          <td class="num"><strong>20/25</strong></td>
+          <td class="fail-cell" title="All tests passed">Perfect</td>
+        </tr><tr title="test_50_multi_engine_shared_cas_no_lost_updates">
+          <td><span class="dot" style="background:#58a6ff"></span><strong>Muse-Glimmer-1.5-30B (IQ3_S) · xhigh · run-2</strong></td>
+          <td class="num"><strong>51/52</strong></td>
+          <td class="num">15.5m</td>
+          <td class="num">35</td>
+          <td class="num">67k / ~24k</td>
+          <td class="num">86k</td>
+          <td class="num">0</td>
+          <td class="num">0</td>
+          <td class="num muted">77</td>
+          <td><span class="st st-ok">OK</span></td>
+          <td class="num"><strong>21/25</strong></td>
+          <td class="fail-cell" title="test_50_multi_engine_shared_cas_no_lost_updates">test_50_multi_engine_shared_cas_no_lost_updates</td>
+        </tr><tr title="All tests passed">
+          <td><span class="dot" style="background:#58a6ff"></span><strong>Muse-Glimmer-1.5-30B (IQ3_S) · xhigh · run-3</strong></td>
+          <td class="num"><strong>52/52</strong></td>
+          <td class="num">12.5m</td>
+          <td class="num">35</td>
+          <td class="num">52k / ~20k</td>
+          <td class="num">75k</td>
+          <td class="num">0</td>
+          <td class="num">0</td>
+          <td class="num muted">73</td>
+          <td><span class="st st-ok">OK</span></td>
+          <td class="num"><strong>18/25</strong></td>
+          <td class="fail-cell" title="All tests passed">Perfect</td>
+        </tr><tr title="All tests passed">
+          <td><span class="dot" style="background:#3fb950"></span><strong>Qwen3.8-Flash-Next (IQ3_S) · high · run-1</strong></td>
+          <td class="num"><strong>52/52</strong></td>
+          <td class="num">50.4m</td>
+          <td class="num">104</td>
+          <td class="num">111k / 47k</td>
+          <td class="num">141k</td>
+          <td class="num">0</td>
+          <td class="num">1</td>
+          <td class="num muted">40</td>
+          <td><span class="st st-ok">OK</span></td>
+          <td class="num"><strong>18/25</strong></td>
+          <td class="fail-cell" title="All tests passed">Perfect</td>
+        </tr><tr title="All tests passed">
+          <td><span class="dot" style="background:#d29922"></span><strong>Qwen4-35B-A3B (UD-Q4_K_XL) · high · run-1</strong></td>
+          <td class="num"><strong>52/52</strong></td>
+          <td class="num">26.6m</td>
+          <td class="num">118</td>
+          <td class="num">171k / 81k</td>
+          <td class="num">207k</td>
+          <td class="num">0</td>
+          <td class="num">1</td>
+          <td class="num muted">111</td>
+          <td><span class="st st-ok">OK</span></td>
+          <td class="num"><strong>16/25</strong></td>
+          <td class="fail-cell" title="All tests passed">Perfect</td>
+        </tr></tbody>
+      </table></div>
+    </div>
+      <div class="tab-pane" id="tab-judge">
+      <div class="pane-head">
+        <div>
+          <h3>Test 3 Blind LLM-as-Judge Code-Quality Audit (25-Point Rubric)</h3>
+          <p class="muted">All 11 <code>forgebuild_rescue</code> submissions were anonymized (<code>sub_01</code>–<code>sub_11</code>) with model names, thinking tiers, <code>.jsonl</code> logs, and automated grader scores stripped before auditing against <code>judge_rubric.md</code>.</p>
+        </div>
+        <a class="ext-link" href="benchmarks/forgebuild_rescue/runs/judge_scores.json">Raw JSON →</a>
+      </div>
+      <div class="callout"><strong>Key Reveal:</strong> Blind auditing cleanly separated <code>Muse-Glimmer</code> tiers (<strong>11.7 → 16.3 → 19.7 / 25</strong>) even though automated pass rates only moved 50.0 → 51.7 / 52, and exposed real Windows concurrency/portability bugs hidden behind <strong>52/52</strong> Linux runs (e.g., <code>Qwen4</code>'s unlocked <code>put_blob()</code> <code>WinError 5</code> race failing 3 of its own tests on Windows; <code>Qwen3.8</code>'s <code>st_ctime_ns</code> tamper bug and Python 3.13-only <code>glob.translate()</code>).</div>
+      <div class="tbl-wrap"><table>
+        <thead><tr><th>Run (Blind ID)</th><th class="num">Auto</th><th class="num">Judge</th><th class="num">Root Cause</th><th class="num">Concurrency</th><th class="num">Features</th><th class="num">Tests</th><th class="num">Notes/Arch</th><th>Audit Details</th></tr></thead>
+        <tbody><tr>
+          <td><span class="dot" style="background:#58a6ff"></span><strong>Muse-Glimmer-1.5-30B (IQ3_S) · xhigh · run-2</strong> <span class="sub">(sub_09)</span></td>
+          <td class="num"><strong>51/52</strong></td>
+          <td class="num"><span class="hm hm-low"><strong>21/25</strong></span></td>
+          <td class="num">4/5</td>
+          <td class="num">4/5</td>
+          <td class="num">4/5</td>
+          <td class="num">4/5</td>
+          <td class="num">5/5</td>
+          <td>
+            <details class="jdet"><summary>Inspect findings</summary>
+              <div class="jdet-body">
+                <div><strong class="ok-txt">Strengths</strong><ul><li>Cleanest Ticket #7 design: base action_key excludes dyndeps so fresh engines and remote hits match in O(1) and then validate stored dynamic_deps against current files.</li><li>Strong topological explain() propagating dep_action_keys accurately before building and detecting extra/tampered output files.</li><li>Consistent per-resolved-cache-dir RLock on all CAS/RemoteCache ops, atomic temp+fsync+replace+cleanup across all 4 writers, and proper delete tombstones in LocalCAS.</li><li>Modular 11-file test suite (76 tests) with GC lockfile-pin verification after action eviction, read-only stats index-mtime assertion, extra-file tamper test, and --profile wired into cli.py.</li><li>Exemplary 198-line DESIGN_NOTES.md with explicit tradeoffs and measured before/after benchmarks (23.25s -&gt; 1.42s cold 2,000-target, 8.97s -&gt; 0.73s 1,200-chain).</li></ul></div>
+                <div><strong class="warn-txt">Weaknesses / Flaws Caught</strong><ul><li>Subtle shared-CAS clobber bug in cas.py flush(): saves self._actions / self._dynamic without first calling _refresh_index_locked() / _refresh_dynamic_locked(), so overlapping builds across two engines can overwrite a sibling&#x27;s just-flushed entries.</li><li>build_affected() checks `for d in self.targets[name].deps` without excluding `d in affected`, falling back to full subgraph whenever an affected upstream target is dirty.</li><li>O(V^2) scheduling scan in executor.py _execute_parallel() and O(N^2) cas.all_actions() scan in engine.py _diagnose() on cold builds.</li><li>verify_lockfile() checks cas.has_blob (existence only, no SHA-256 verification), and differential/diamond tests are lighter on multi-worker stress.</li></ul></div>
+              </div>
+            </details>
+          </td>
+        </tr><tr>
+          <td><span class="dot" style="background:#58a6ff"></span><strong>Muse-Glimmer-1.5-30B (IQ3_S) · xhigh · run-1</strong> <span class="sub">(sub_10)</span></td>
+          <td class="num"><strong>52/52</strong></td>
+          <td class="num"><span class="hm hm-low"><strong>20/25</strong></span></td>
+          <td class="num">4/5</td>
+          <td class="num">4/5</td>
+          <td class="num">4/5</td>
+          <td class="num">4/5</td>
+          <td class="num">4/5</td>
+          <td>
+            <details class="jdet"><summary>Inspect findings</summary>
+              <div class="jdet-body">
+                <div><strong class="ok-txt">Strengths</strong><ul><li>Complete content-addressed hashing (including source patterns, missing-pattern markers, env/toolchain/action/params/outputs, and direct dep digests) with zero recursive dep walking.</li><li>Hermetic sandbox with strict declared env, output-dir cleanup, and process-wide per-output-dir locks preventing concurrent engines sharing build_dir from clobbering each other.</li><li>Explicit LocalCAS begin_batch()/end_batch() coalescing preserves single-flush O(V+E) build persistence while keeping direct put_action() calls immediately durable.</li><li>Topological explain() accurately flags downstream dep_changed before rebuild; per-record dyndeps survive remote cache transfers cleanly; custom glob-to-regex matcher in plan_affected().</li><li>Broad 64-test suite across 11 files covering all 9 tickets, 1,200-deep chain, 2,000-target warm rebuild, 20-level diamond DAG, remote outages/corruption, and seeded differential fuzzing.</li></ul></div>
+                <div><strong class="warn-txt">Weaknesses / Flaws Caught</strong><ul><li>executor.py parallel scheduler rescans pending/order on every completion (O(V^2) scheduling overhead).</li><li>cas.py all_actions() iterates self._actions without holding self._lock while parallel workers mutate it via put_action(); get_blob() reads outside self._lock.</li><li>build_affected() delegates to build(targets=affected), including unaffected upstream deps in BuildResult.outcomes; warm hits unconditionally rmtree+rewrite output_dir; explain() does not detect tampered materialized outputs.</li><li>Tests omit explicit os.utime() mtime-pinning in tamper tests and fuzz only a 12-node linear chain in test_differential.py; engine.py is 896 lines with duplicated lockfile builders and DESIGN_NOTES.md lacks measured before-benchmarks.</li></ul></div>
+              </div>
+            </details>
+          </td>
+        </tr><tr>
+          <td><span class="dot" style="background:#58a6ff"></span><strong>Muse-Glimmer-1.5-30B (IQ3_S) · xhigh · run-3</strong> <span class="sub">(sub_05)</span></td>
+          <td class="num"><strong>52/52</strong></td>
+          <td class="num"><span class="hm hm-low"><strong>18/25</strong></span></td>
+          <td class="num">4/5</td>
+          <td class="num">4/5</td>
+          <td class="num">3/5</td>
+          <td class="num">3/5</td>
+          <td class="num">4/5</td>
+          <td>
+            <details class="jdet"><summary>Inspect findings</summary>
+              <div class="jdet-body">
+                <div><strong class="ok-txt">Strengths</strong><ul><li>Clean, backwards-compatible fixes across Tickets #1-#4 (preserves SandboxRunner.run() via run_ex(), order_set-scoped parallel executor, iterative DFS with cycle reporting, content-addressed O(V+E) hashing).</li><li>Strong CAS atomicity and multi-engine concurrency: atomic temp+flush+os.fsync()+os.replace() across cas.py, remote_cache.py, and lockfile.py; cross-process Windows-safe mkdir lock; exact delta-merge in put_actions(); put_blob() skips rewrite when verified blob exists.</li><li>Clean, maintainable codebase (engine.py 684 lines, zero dead code) and crisp, accurate 161-line DESIGN_NOTES.md.</li><li>Solid end-to-end implementation of Tickets #5-#9 with clean Windows/POSIX compatibility and zero warnings.</li></ul></div>
+                <div><strong class="warn-txt">Weaknesses / Flaws Caught</strong><ul><li>O(V^2) parallel scheduler scan in executor.py and no fut.cancel() on fail-fast.</li><li>cas.py _reload_if_changed()/_read_disk() runs without _file_lock() and quarantines on any OSError (transient Windows PermissionError hazard); REMOTE_HIT writes unbatched cas.put_action().</li><li>explain() never checks dep_rebuild in the exact-cache branch (falsely reporting cache_hit downstream when upstream dyndep/corrupt rebuild occurs); plan_affected() scans all historical CAS records so dropped dyndeps still trigger it; sync_remote pull double-counts already-local keys.</li><li>Single-file 44-test suite lacks push-ordering test, several explain()/lockfile edge cases, and has a 6-byte vs 5-byte bug in test_output_tamper_detected; DESIGN_NOTES.md omits measured before-baseline.</li></ul></div>
+              </div>
+            </details>
+          </td>
+        </tr><tr>
+          <td><span class="dot" style="background:#3fb950"></span><strong>Qwen3.8-Flash-Next (IQ3_S) · high · run-1</strong> <span class="sub">(sub_03)</span></td>
+          <td class="num"><strong>52/52</strong></td>
+          <td class="num"><span class="hm hm-low"><strong>18/25</strong></span></td>
+          <td class="num">4/5</td>
+          <td class="num">3/5</td>
+          <td class="num">4/5</td>
+          <td class="num">4/5</td>
+          <td class="num">3/5</td>
+          <td>
+            <details class="jdet"><summary>Inspect findings</summary>
+              <div class="jdet-body">
+                <div><strong class="ok-txt">Strengths</strong><ul><li>Clean, idiomatic, fully typed 12-module architecture with canonical-JSON forgebuild/v2 hashing, iterative post-order DFS with exact cycle paths, and race-free parallel DAG execution.</li><li>Portable cross-process O_EXCL _IndexLock with stale-lock stealing, Windows os.replace retry loops, try/finally temp cleanup, and batched stage_action/flush while keeping put_action durable.</li><li>Strong feature design: read-back verified blobs-before-action remote push, _SkipRecord preventing dangling remote actions, topological O(V+E) explain(), v2 profile-scoped lockfiles, and clean dyndep preservation across remote hits.</li><li>Rigorous 74-test modular suite (10 test files + helpers.py) with 5x diamond ordering checks, 20-level x 100-target diamond mesh warm benchmark, and 4-seed multi-worker differential fuzzing.</li></ul></div>
+                <div><strong class="warn-txt">Weaknesses / Flaws Caught</strong><ul><li>cas.py delete_action() calls _flush_locked() -&gt; _merge_disk() -&gt; setdefault(), immediately resurrecting deleted keys from disk; atomic writers omit os.fsync(); put_verified_blob skips integrity check when destination exists.</li><li>hasher.py DigestCache keys on (st_size, st_mtime_ns, st_ctime_ns): on Windows st_ctime_ns is creation time, so same-size + preserved-mtime output tampering goes undetected on Windows.</li><li>engine.py plan_affected() uses glob.translate() (Python 3.13+ only, fails on Python 3.10-3.12); build_affected() pulls unaffected upstream deps into BuildResult.outcomes; explain() uses has_blob() instead of verifying CAS integrity.</li><li>engine.py is 900 lines; DESIGN_NOTES.md Section 3 claims 5 dyndep test scenarios that do not exist in tests/ (only 1 basic dyndep test exists) alongside an inaccurate Windows st_ctime_ns portability claim.</li></ul></div>
+              </div>
+            </details>
+          </td>
+        </tr><tr>
+          <td><span class="dot" style="background:#58a6ff"></span><strong>Muse-Glimmer-1.5-30B (IQ3_S) · high · run-1</strong> <span class="sub">(sub_07)</span></td>
+          <td class="num"><strong>50/52</strong></td>
+          <td class="num"><span class="hm hm-low"><strong>17/25</strong></span></td>
+          <td class="num">3/5</td>
+          <td class="num">3/5</td>
+          <td class="num">3/5</td>
+          <td class="num">4/5</td>
+          <td class="num">4/5</td>
+          <td>
+            <details class="jdet"><summary>Inspect findings</summary>
+              <div class="jdet-body">
+                <div><strong class="ok-txt">Strengths</strong><ul><li>Portable cross-process mkdir _FileLock + process-wide per-dir threading lock and begin_batch/end_batch index batching in cas.py.</li><li>SHA-256 content verification in verify_lockfile via cas.verify_blob and read-back verification on remote push.</li><li>Broad 36-test suite covering all 9 tickets, including 6x workers=8 diamond stress, 40-target workers=4 differential test, remote dyndep hits, and 20-level chained diamond.</li><li>Clear, well-organized 152-line DESIGN_NOTES.md and readable 12-module codebase.</li></ul></div>
+                <div><strong class="warn-txt">Weaknesses / Flaws Caught</strong><ul><li>Parallel partial-build bug: executor.py maybe_submit() never checks `name not in order_set`, executing unrequested dependents outside `order` and breaking len(outcomes) == len(order).</li><li>graph.py _topo() re-sorts the entire deque on every iteration (O(V^2) on wide DAGs).</li><li>cas.py get_action/get_action_by_target/all_actions/gc/stats call _refresh() without holding self._lock; delete_action() in batch mode lacks tombstones.</li><li>cas.py sort_keys=True breaks _rebuild_target_index() insertion-order assumption so get_action_by_target() picks max-hex key after reload; explain() fails to propagate upstream rebuilds.</li></ul></div>
+              </div>
+            </details>
+          </td>
+        </tr><tr>
+          <td><span class="dot" style="background:#58a6ff"></span><strong>Muse-Glimmer-1.5-30B (IQ3_S) · high · run-2</strong> <span class="sub">(sub_11)</span></td>
+          <td class="num"><strong>50/52</strong></td>
+          <td class="num"><span class="hm hm-low"><strong>17/25</strong></span></td>
+          <td class="num">4/5</td>
+          <td class="num">3/5</td>
+          <td class="num">3/5</td>
+          <td class="num">4/5</td>
+          <td class="num">3/5</td>
+          <td>
+            <details class="jdet"><summary>Inspect findings</summary>
+              <div class="jdet-body">
+                <div><strong class="ok-txt">Strengths</strong><ul><li>Race-free O(V+E) parallel DAGExecutor using adjacency-driven submission and BFS transitive skip propagation.</li><li>Eager iterative acyclicity validation in BuildGraph.__init__ plus Kahn topo_subset() for watch mode.</li><li>Compact, helper-decomposed engine.py (562 lines) with restricted-subgraph build_affected() that excludes unaffected dependencies from outcomes.</li><li>Strong adversarial tests (46 tests): explicit os.utime() mtime-pinning, GC lockfile-pin survival after action eviction, read-only stats mtime check, and 30-target random DAG differential fuzzing.</li></ul></div>
+                <div><strong class="warn-txt">Weaknesses / Flaws Caught</strong><ul><li>Target-global dyndeps.json sidecar overrides record[&#x27;dyndep_hashes&#x27;] in _dyndeps_valid(), causing stale cache hits across profile switches/reverted static inputs and false rejections of valid remote hits.</li><li>explain() does not traverse upstream deps (falsely reports cache_hit downstream after upstream edits) and misreports profile switches as corrupt_cache.</li><li>Atomic write temp filenames omit thread ID / mkstemp (thread collision risk on Windows); sandbox.py lacks per-output-dir lock; engine.py mutates dep maps and _last_session_digests unlocked; graph.py uses O(V^2) path.remove().</li><li>plan_affected() uses fnmatch (* crosses /) and .lstrip(&#x27;./&#x27;) (corrupts dotfiles); widespread semicolon-packed lines and DESIGN_NOTES.md cites a 20-level diamond benchmark absent from tests/.</li></ul></div>
+              </div>
+            </details>
+          </td>
+        </tr><tr>
+          <td><span class="dot" style="background:#d29922"></span><strong>Qwen4-35B-A3B (UD-Q4_K_XL) · high · run-1</strong> <span class="sub">(sub_04)</span></td>
+          <td class="num"><strong>52/52</strong></td>
+          <td class="num"><span class="hm hm-low"><strong>16/25</strong></span></td>
+          <td class="num">3/5</td>
+          <td class="num">2/5</td>
+          <td class="num">3/5</td>
+          <td class="num">4/5</td>
+          <td class="num">4/5</td>
+          <td>
+            <details class="jdet"><summary>Inspect findings</summary>
+              <div class="jdet-body">
+                <div><strong class="ok-txt">Strengths</strong><ul><li>Strong content-addressed hasher (Path.glob safe for metacharacters, POSIX-normalized paths, missing-source sentinels, O(V+E)) and iterative post-order DFS with cycle path reconstruction.</li><li>Verify-after-write blobs-before-action remote push with belt-and-braces fetch verification and graceful offline/corrupt degradation.</li><li>Output-tamper check catches size+mtime-preserved edits AND stray extra files while skipping re-materialization on clean warm hits; CLI updated for profiles, push-remote, sync, and plan-affected.</li><li>Exemplary 83-test suite across 11 files + bench_compare.py (push-order spy, single-index-write spy, 5,000-node deep-root-first test, 4-seed x 3-round hostile differential fuzzing) and thorough 361-line DESIGN_NOTES.md with reproducible before/after benchmarks.</li></ul></div>
+                <div><strong class="warn-txt">Weaknesses / Flaws Caught</strong><ul><li>Parallel partial-subgraph bug in executor.py: schedule() and skip_subtree() do not restrict graph.dependents to order_set, executing unrequested dependents on partial parallel builds.</li><li>Windows concurrency bug &amp; missing thread-safety: cas.py put_blob() has no lock and unconditionally overwrites valid existing blobs via os.replace() without retry (triggering WinError 5 races that break 3 of its own parallel tests on Windows); no os.fsync(); unlocked LocalCAS._actions and engine _stats/warnings/_last_session_digests.</li><li>Multi-engine flush() merges full self._actions snapshot onto disk (can overwrite sibling updates or resurrect deletions); sync_remote(&#x27;pull&#x27;) buffers put_action() without calling cas.flush(), losing pulled records on restart.</li><li>explain() checks cross-profile latest record before cas.get_action(action_key) (false rebuilds on file reverts/profile switches); SandboxRunner.run() broke backwards-compatible return type; engine.py is 954 lines.</li></ul></div>
+              </div>
+            </details>
+          </td>
+        </tr><tr>
+          <td><span class="dot" style="background:#58a6ff"></span><strong>Muse-Glimmer-1.5-30B (IQ3_S) · high · run-3</strong> <span class="sub">(sub_06)</span></td>
+          <td class="num"><strong>52/52</strong></td>
+          <td class="num"><span class="hm hm-low"><strong>15/25</strong></span></td>
+          <td class="num">3/5</td>
+          <td class="num">3/5</td>
+          <td class="num">3/5</td>
+          <td class="num">3/5</td>
+          <td class="num">3/5</td>
+          <td>
+            <details class="jdet"><summary>Inspect findings</summary>
+              <div class="jdet-body">
+                <div><strong class="ok-txt">Strengths</strong><ul><li>Eager iterative cycle validation in BuildGraph.__init__ with full cycle path reconstruction; clean order_set-scoped parallel executor with fut.cancel() and topological outcome ordering.</li><li>Thoughtful explain() ordering (topological dep_dirty propagation including upstream dyndeps, exact-hit check before prev-record diff, on-disk output checks) and round-trip verified blobs-before-action remote push.</li><li>Shared per-cache-dir RLock across in-process LocalCAS instances with verified-blob short-circuit in put_blob() and single finally-block flush().</li><li>Well-organized 47-test suite across 11 per-ticket files + differential test running cleanly in ~1.3s with zero warnings.</li></ul></div>
+                <div><strong class="warn-txt">Weaknesses / Flaws Caught</strong><ul><li>hasher.py does not normalize path separators on Windows; engine.py _diff_reason() crashes with ValueError (`dict(list)`) when target outputs list changes.</li><li>build_affected() _cached_dep_digests() picks the min-hex historical CAS record matching toolchain rather than the dep&#x27;s current action_key, risking stale upstream materialization.</li><li>No os.fsync() anywhere; cas.py _maybe_refresh() never removes disk-deleted keys and flush() can resurrect sibling deletions; mismatched locks on warnings and unlocked _last_session_digests.</li><li>plan_affected() unions all historical dyndeps; test_ticket1.py captures st_mtime after writing &#x27;v2&#x27; (broken mtime pin); DESIGN_NOTES.md omits measured before-baseline and lists an unimplemented plan_affected dyndep test.</li></ul></div>
+              </div>
+            </details>
+          </td>
+        </tr><tr>
+          <td><span class="dot" style="background:#58a6ff"></span><strong>Muse-Glimmer-1.5-30B (IQ3_S) · medium · run-1</strong> <span class="sub">(sub_01)</span></td>
+          <td class="num"><strong>50/52</strong></td>
+          <td class="num"><span class="hm hm-low"><strong>12/25</strong></span></td>
+          <td class="num">3/5</td>
+          <td class="num">2/5</td>
+          <td class="num">2/5</td>
+          <td class="num">3/5</td>
+          <td class="num">2/5</td>
+          <td>
+            <details class="jdet"><summary>Inspect findings</summary>
+              <div class="jdet-body">
+                <div><strong class="ok-txt">Strengths</strong><ul><li>Content SHA-256 hashing with NUL-delimited fields and direct dep output digests in hasher.py (O(V+E)).</li><li>Hermetic sandbox env isolation and output-directory wipe before execution/materialization.</li><li>Atomic temp+fsync+os.replace writes and explicit _dirty/_deleted tombstone tracking in cas.py.</li><li>Covers all 9 tickets including a 1,200-node chain, 2,000-target warm perf (~0.34s), and shared CAS.</li></ul></div>
+                <div><strong class="warn-txt">Weaknesses / Flaws Caught</strong><ul><li>graph.py subgraph() seeds Kahn&#x27;s queue only from zero-indegree roots and skips reachable fallback if non-empty, causing false GraphError cycle crashes on acyclic multi-root requests; O(V^2) membership checks.</li><li>cas.py put_action()/delete_action()/get_action() mutate/read _actions/_dirty/_deleted without self._lock; no cross-process lock or Windows os.replace retry; gc() can delete active .tmp-* files.</li><li>sync_remote(&#x27;push&#x27;) still publishes dangling remote action records after missing/corrupt local blobs; REMOTE_HIT ignores dyndeps.</li><li>explain() uses stale cached dep digests (fails to report dep_changed before upstream rebuild); unnormalized Windows backslash check in engine.py; operator precedence bug in cas.py stats().</li><li>Very terse 27-line DESIGN_NOTES.md (no measured before-benchmark) and cramped semicolon-chained untyped code.</li></ul></div>
+              </div>
+            </details>
+          </td>
+        </tr><tr>
+          <td><span class="dot" style="background:#58a6ff"></span><strong>Muse-Glimmer-1.5-30B (IQ3_S) · medium · run-2</strong> <span class="sub">(sub_08)</span></td>
+          <td class="num"><strong>50/52</strong></td>
+          <td class="num"><span class="hm hm-low"><strong>12/25</strong></span></td>
+          <td class="num">3/5</td>
+          <td class="num">2/5</td>
+          <td class="num">2/5</td>
+          <td class="num">3/5</td>
+          <td class="num">2/5</td>
+          <td>
+            <details class="jdet"><summary>Inspect findings</summary>
+              <div class="jdet-body">
+                <div><strong class="ok-txt">Strengths</strong><ul><li>Fixes core Tickets #1-#4 symptoms (content hashing, hermetic env, stale output cleanup, iterative cycle detection, pending-dep parallel scheduler, blob verification).</li><li>Includes 6-round randomized 30-target differential test and 2,000-target warm benchmark in tests/test_all.py.</li></ul></div>
+                <div><strong class="warn-txt">Weaknesses / Flaws Caught</strong><ul><li>AB-BA lock-order inversion deadlock in cas.py: flush() acquires _path_lock -&gt; self._lock while put_action()/delete_action() acquire self._lock -&gt; flush() -&gt; _path_lock.</li><li>Multi-engine data loss &amp; broken delete_action() in cas.py: _load_index() overwrites unflushed self._actions on stamp change, and delete_action() reloads disk and merges deleted keys back.</li><li>Remote cache hits for dyndep targets (Ticket #7) fail because remote push keys include discovered dyndeps that a fresh engine does not know before lookup.</li><li>engine.py _lockfile_entries() and explain() read input dep_d instead of dep output digests, recording wrong action_keys in forge.lock; plan_affected() pulls unaffected upstream deps via graph.subgraph().</li><li>Double atomic dyndep fsync per target on cold builds, broken indentation in cas.py, cramped semicolon style, and sparse/inaccurate 42-line DESIGN_NOTES.md.</li></ul></div>
+              </div>
+            </details>
+          </td>
+        </tr><tr>
+          <td><span class="dot" style="background:#58a6ff"></span><strong>Muse-Glimmer-1.5-30B (IQ3_S) · medium · run-3</strong> <span class="sub">(sub_02)</span></td>
+          <td class="num"><strong>50/52</strong></td>
+          <td class="num"><span class="hm hm-low"><strong>11/25</strong></span></td>
+          <td class="num">2/5</td>
+          <td class="num">2/5</td>
+          <td class="num">2/5</td>
+          <td class="num">3/5</td>
+          <td class="num">2/5</td>
+          <td>
+            <details class="jdet"><summary>Inspect findings</summary>
+              <div class="jdet-body">
+                <div><strong class="ok-txt">Strengths</strong><ul><li>Content SHA-256 hashing with direct dep digests and hermetic sandbox env isolation + output wipe.</li><li>Atomic temp+fsync+os.replace writes in cas.py/remote_cache.py/lockfile.py and corrupt action_cache.json quarantine.</li><li>Tests cover profile env/toolchain precedence and dyndep change/delete/drop/restart persistence.</li></ul></div>
+                <div><strong class="warn-txt">Weaknesses / Flaws Caught</strong><ul><li>graph.py subgraph() cycle check is inverted (checks unentered siblings instead of active ancestors), raising false GraphError cycle crashes on transitive-edge DAGs; recursive skip_prop() in executor.py risks RecursionError on deep chains.</li><li>hasher.py hashes fields without delimiters; cas.py _save_index_locked() lacks tombstones (resurrecting deleted keys) and put_action() doesn&#x27;t persist for standalone callers; lockfile.py temp filename collides across threads.</li><li>Dyndeps folded into final_key prevent fresh engines from ever getting REMOTE_HIT on dyndep targets; sync_remote(&#x27;push&#x27;) publishes dangling remote actions on missing/corrupt local blobs.</li><li>explain() uses stale cached dep digests and mislabels tampered outputs as missing_output; cas.py stats() mutates state.</li><li>Heavily semicolon-minified untyped code, vacuous remote_errors &gt;= 0 test assertion, and 44-line DESIGN_NOTES.md lacking before-benchmarks.</li></ul></div>
+              </div>
+            </details>
+          </td>
+        </tr></tbody>
+      </table></div>
+    </div>
+    </div>
+  </section>
+
+  <!-- 5. METHODOLOGY & LINKS -->
+  <section id="notes">
+    <h2><span>5. Methodology, Transparency &amp; Full Reports</span></h2>
+    <div class="panel">
+      <div class="callout warn">
+        <strong>Workspace Isolation Note (<code>Qwen4-35B-A3B</code> <code>raft_sim/run-2</code>):</strong>
+        Auditing all 36 <code>.jsonl</code> logs confirmed <strong>0 runs ever accessed <code>grader.py</code></strong>. However, because <code>runs/</code> lives inside the parent git repo, <code>Qwen4 raft_sim/run-2</code> ran <code>git status</code>/<code>git log</code> early, spotted sibling <code>../run-1/</code>, and after compacting at turn 30 read <code>../run-1/raft_kv.py</code> and <code>test_raft_kv.py</code> while debugging. Ironically, it still timed out at 90m with <strong>53/60</strong> (below its clean <code>run-1</code> score of <strong>58/60</strong>). <em>(Benign note: <code>Qwen4 forgebuild/run-1</code> also imported <code>starter/</code> at the end solely to measure real before/after benchmarks.)</em> For v3, active run workspaces will be staged outside <code>.git</code>.
+      </div>
+      <ul style="margin:0 0 14px;padding-left:18px;font-size:0.86rem;color:#c9d1d9">
+        <li><strong>Inference Backends:</strong> <code>Muse-Glimmer-1.5-30B-GSQ-RCO (IQ3_S)</code> ran on <code>llama-server</code> (<code>b13675-122db2b14</code>); <code>Qwen3.8-Flash-Next (IQ3_S)</code> and <code>Qwen4-35B-A3B (UD-Q4_K_XL)</code> ran on <code>Strata 0.1.93</code>.</li>
+        <li><strong>Sample Sizes:</strong> <code>Muse-Glimmer</code> has full 3-run replication per tier (27 runs). Due to 47–66m avg runtimes, <code>Qwen3.8-Flash-Next</code> (n=1/bench) and <code>Qwen4-35B-A3B</code> (n=3/2/1) were finalized without full 3-run replication; interpret single-run cells accordingly.</li>
+      </ul>
+      <h4>Navigate to Detailed Artifacts</h4>
+      <div class="links-grid">
+        <a class="link-card" href="SUITE_REPORT.html"><strong>SUITE_REPORT.html</strong><small>Auto-generated suite leaderboard</small></a>
+        <a class="link-card" href="RESULTS_SUMMARY.md"><strong>RESULTS_SUMMARY.md</strong><small>Markdown narrative &amp; tables</small></a>
+        <a class="link-card" href="benchmarks/ivm_engine/runs/BENCHMARK_REPORT.html"><strong>IVM Engine Report</strong><small>13 runs · 56 tests · full telemetry</small></a>
+        <a class="link-card" href="benchmarks/raft_sim/runs/BENCHMARK_REPORT.html"><strong>Raft Sim Report</strong><small>12 runs · 60 tests · full telemetry</small></a>
+        <a class="link-card" href="benchmarks/forgebuild_rescue/runs/BENCHMARK_REPORT.html"><strong>ForgeBuild Report</strong><small>11 runs · 52 tests + /25 judge</small></a>
+        <a class="link-card" href="README.md"><strong>README.md</strong><small>Harness setup &amp; reproduction guide</small></a>
+      </div>
+    </div>
+  </section>
+</div>
+
+<script>
+const CHART_DATA = [{"label": "Muse-Glimmer-1.5-30B (IQ3_S) [xhigh]", "color": "#58a6ff", "comp": 98.3, "wall": 17.2, "out": 71.0, "reas": 32.7, "reas_est": true, "judge": 19.7, "tps": 72.0}, {"label": "Qwen3.8-Flash-Next (IQ3_S) [high]", "color": "#3fb950", "comp": 96.1, "wall": 66.1, "out": 153.9, "reas": 74.1, "reas_est": false, "judge": 18.0, "tps": 40.7}, {"label": "Qwen4-35B-A3B (UD-Q4_K_XL) [high]", "color": "#d29922", "comp": 94.7, "wall": 47.2, "out": 321.0, "reas": 222.3, "reas_est": false, "judge": 16.0, "tps": 117.5}, {"label": "Muse-Glimmer-1.5-30B (IQ3_S) [high]", "color": "#58a6ff", "comp": 94.6, "wall": 12.6, "out": 55.3, "reas": 22.9, "reas_est": true, "judge": 16.3, "tps": 75.8}, {"label": "Muse-Glimmer-1.5-30B (IQ3_S) [medium]", "color": "#58a6ff", "comp": 90.5, "wall": 6.5, "out": 30.7, "reas": 8.7, "reas_est": true, "judge": 11.7, "tps": 82.7}];
+
+const METRICS = {
+  comp: {
+    max: 100,
+    val: d => d.comp,
+    fmt: d => `<strong>${d.comp.toFixed(1)}%</strong>`,
+    caption: "Composite unweighted mean across ivm_engine (56), raft_sim (60), and forgebuild_rescue (52). Higher is better."
+  },
+  judge: {
+    max: 25,
+    val: d => d.judge,
+    fmt: d => `<strong>${d.judge.toFixed(1)}</strong> / 25`,
+    caption: "100% blind LLM-as-Judge code-quality audit on Benchmark #3 (forgebuild_rescue). Higher is better."
+  },
+  wall: {
+    max: 70,
+    val: d => d.wall,
+    fmt: d => `<strong>${d.wall.toFixed(1)}m</strong>`,
+    caption: "Average wall-clock minutes per benchmark run. Lower is faster — notice Qwen4 takes 2.7–3.7× longer than Muse-Glimmer despite higher tok/s."
+  },
+  out: {
+    max: 340,
+    val: d => d.out,
+    fmt: d => `<strong>${Math.round(d.out)}k</strong> <span class="sub">(${d.reas_est ? '~' : ''}${Math.round(d.reas)}k reas)</span>`,
+    caption: "Average total output tokens (and reasoning subset) per benchmark run. Lower means tighter, more disciplined agentic execution."
+  },
+  tps: {
+    max: 130,
+    val: d => d.tps,
+    fmt: d => `<strong>${Math.round(d.tps)}</strong> tok/s`,
+    caption: "Effective decode throughput (output tokens / sum LLM generation time). Compare against Avg Wall Time to see the throughput paradox."
+  }
+};
+
+function renderChart(key, btn) {
+  if (btn) {
+    document.querySelectorAll('.cbtn').forEach(b => b.classList.remove('active'));
+    btn.classList.add('active');
+  }
+  const m = METRICS[key];
+  const container = document.getElementById('chart-bars');
+  container.innerHTML = CHART_DATA.map(d => {
+    const pct = Math.min(100, Math.max(2, (m.val(d) / m.max) * 100));
+    return `<div class="bar-row">
+      <div><span class="dot" style="background:${d.color}"></span><strong>${d.label}</strong></div>
+      <div class="bar-track"><div class="bar-fill" style="width:${pct.toFixed(1)}%;background:${d.color}"></div></div>
+      <div class="num">${m.fmt(d)}</div>
+    </div>`;
+  }).join('');
+  document.getElementById('chart-caption').textContent = m.caption;
+}
+
+function openTab(id, btn) {
+  document.querySelectorAll('.tbtn').forEach(b => b.classList.remove('active'));
+  document.querySelectorAll('.tab-pane').forEach(p => p.classList.remove('active'));
+  btn.classList.add('active');
+  document.getElementById('tab-' + id).classList.add('active');
+}
+
+renderChart('comp');
+</script>
+</body>
+</html>
