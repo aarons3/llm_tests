@@ -8,7 +8,7 @@ The harness is backend-agnostic across **`llama.cpp`-compatible HTTP inference s
 
 ## v2 Benchmark Results & Highlights (36 Runs, 256K Context)
 
-> See **[`RESULTS_SUMMARY.html`](RESULTS_SUMMARY.html)** (interactive single-page dashboard) or **[`RESULTS_SUMMARY.md`](RESULTS_SUMMARY.md)** for the full analysis, blind code-quality breakdown, failure modes, and methodology notes, or view the auto-generated **[`SUITE_REPORT.md`](SUITE_REPORT.md)** / **[`SUITE_REPORT.html`](SUITE_REPORT.html)**.
+> See the **[Interactive Results Summary Dashboard](https://aarons3.github.io/llm_tests/RESULTS_SUMMARY.html)** (rendered via GitHub Pages) or **[`RESULTS_SUMMARY.md`](RESULTS_SUMMARY.md)** for the full analysis, blind code-quality breakdown, failure modes, and methodology notes, or view the auto-generated **[`SUITE_REPORT.md`](SUITE_REPORT.md)** / **[`SUITE_REPORT.html`](https://aarons3.github.io/llm_tests/SUITE_REPORT.html)**.
 
 | Model | Tier | Composite | `ivm_engine` (56) | `raft_sim` (60) | `forgebuild_rescue` (52) | Test 3 Blind Judge | Clean % | Avg Wall | Avg Out / Reas |
 |---|---|---:|---:|---:|---:|---:|---:|---:|---:|
