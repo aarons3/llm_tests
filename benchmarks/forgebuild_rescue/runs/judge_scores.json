@@ -231,5 +231,71 @@
       "Multi-engine flush() merges full self._actions snapshot onto disk (can overwrite sibling updates or resurrect deletions); sync_remote('pull') buffers put_action() without calling cas.flush(), losing pulled records on restart.",
       "explain() checks cross-profile latest record before cas.get_action(action_key) (false rebuilds on file reverts/profile switches); SandboxRunner.run() broke backwards-compatible return type; engine.py is 954 lines."
     ]
+  },
+  "nemochonk-gsq-rco-iq3_s_256k-high/run-1": {
+    "blind_id": "sub_12",
+    "root_cause": 4,
+    "concurrency": 3,
+    "feature_design": 4,
+    "testing_rigor": 3,
+    "design_notes": 4,
+    "total": 18,
+    "strengths": [
+      "Canonical JSON SHA-256 fingerprinting in hasher.py (content hashes, POSIX relative paths, patterns, env/toolchain/params/profile, direct dep output digests only) paired with iterative Kahn + 3-color cycle-path graph.py and backwards-compatible hermetic sandbox.py (run() + run_with_deps()).",
+      "Atomic mkstemp+fsync+os.replace writes and O_EXCL FileLock in _util.py, with reload-and-merge batched cas.py:put_actions() and revision-guarded delete_action() preventing sibling-engine clobbering and disk resurrection.",
+      "Strong Tickets #5-#9 feature design: topological explain() with upstream invalidation, dyndep checks, CAS SHA-256 verification, and output tamper/stray-file checks; atomic lockfile.py with SHA-256 has_blob verification and GC pin retention; blobs-before-action remote push_record(); truly read-only cas.py:stats(); and report_only filtering in build_affected().",
+      "Honest, clear 208-line DESIGN_NOTES.md with zero fabricated test claims, explicit tradeoff discussion, and Python 3.10+ stdlib-only 13-module layout passing -W error cleanly on both Linux and Windows."
+    ],
+    "weaknesses": [
+      "executor.py:DAGExecutor._execute_parallel() submits all ready tasks upfront into in_flight and never calls future.cancel() when keep_going=False sets abort=True (so queued unstarted targets still execute), and rescans all nodes plus passes the entire in_flight set to wait() on every completion (O(V^2)).",
+      "Windows & thread-safety hazards: _util.py:atomic_write_bytes() lacks a Windows retry loop around os.replace(); cas.py:_read_index(quarantine=True) catches broad OSError and quarantines action_cache.json on transient sharing violations; engine.py:_build() mutates warnings without a lock and trips remote_down=True for the entire build on a single corrupt remote action JSON.",
+      "Subtle edge-case bugs: engine.py:plan_affected() filters rec_profile == profile (missing dynamic deps from named profiles under default profile=None), engine.py:explain() reports 'dep_changed' instead of 'no_cache_entry' on cold caches for downstream targets, and sandbox.py:materialize_from_bytes() omits out_dir.parent.mkdir(parents=True, exist_ok=True) for slash-containing target names.",
+      "Thin single-file test suite (24 total tests across 2 files): test_fail_fast_and_keep_going_account_for_all_targets only runs keep_going=False with workers=1 (masking parallel fail-fast), lacks push-ordering and single-flush spies, 20-level chained diamond, and uses light 1-seed/4-mutation differential fuzzing.",
+      "Bloated 871-line engine.py and missing full-engine before-build baseline in DESIGN_NOTES.md (and per-blob FileLock+fsync overhead pushed the 1,200-chain Windows grader test to 23.7s vs 20s limit)."
+    ]
+  },
+  "nemochonk-gsq-rco-iq3_s_256k-high/run-2": {
+    "blind_id": "sub_13",
+    "root_cause": 5,
+    "concurrency": 3,
+    "feature_design": 4,
+    "testing_rigor": 3,
+    "design_notes": 3,
+    "total": 18,
+    "strengths": [
+      "True O(V+E) parallel DAG scheduling in executor.py (indegree counters, ready deque, bounded worker-slot submission for fail-fast, iterative skip_branch propagation, and order_set scoping) paired with iterative Kahn sorting and guaranteed O(V) cycle extraction in graph.py.",
+      "Clean, zero-band-aid core fixes across hasher.py (canonical JSON SHA-256 over content digests, POSIX relative paths, source patterns, direct dep outputs, and profile), sandbox.py (hermetic env, output directory reset, backwards-compatible run()), and Ticket #7 base-key dynamic_deps (with missing-file sentinels) surviving restarts, remote hits, and unused-dep forgetting.",
+      "Strong LocalCAS durability and shared-CAS safety in cas.py and _atomic.py: mkstemp + fsync + os.replace, shared in-process RLock plus cross-process fcntl/msvcrt locking, refresh-before-flush batched put_actions() with blob verification, immediate locked delete_action(), corrupt index quarantine, .tmp-safe GC with lockfile pins, and truly read-only stats().",
+      "Thoughtful Ticket #5-#9 feature design: read-back verified blobs-before-action push, SHA-256 content-verified lockfile checks, stray-file/symlink output tamper detection, Python 3.10+ segment-based '**' glob matching, and honest 94-line DESIGN_NOTES.md with measured before/after 2,000-target benchmarks (8.14s -> 0.67s)."
+    ],
+    "weaknesses": [
+      "Verified Windows concurrency race in sandbox.py:140 (path.resolve().relative_to(self.build_dir.resolve())): when parallel workers create build_dir concurrently on fresh Windows temp paths, resolve() returns mismatched 8.3/long path forms and raises ExecutionError ('escapes build root'), failing 9/52 parallel automated grader tests on Windows.",
+      "Additional Windows/concurrency rough edges: _atomic.py lacks a Windows PermissionError retry loop around os.replace(), remote_cache.py has no locking (WinError 5 risk on concurrent push_remote=True), LocalCAS wraps every single blob read/write in the global OS lock on .action_cache.lock, and _file_signature() omits st_ino.",
+      "Feature edge-case bugs in engine.py: explain() sets reason='cache_hit' and would_rebuild=False even when materialized outputs are missing or tampered, skips target-local changed_fields whenever dep_rebuilds is non-empty, and _external_dep_state() picks the first valid record from unsorted cas.all_actions().values() risking stale materialization in build_affected() after clean().",
+      "Thin test suite (28 total tests across 6 files): concurrent shared-CAS test runs threads against targets already cached by prior sequential steps (only exercising warm hits, not concurrent writes), differential fuzzing is light (6x6 on a fixed 4-target DAG), and push-ordering/single-flush spies and multi-iteration diamond stress are missing.",
+      "Severe maintainability bloat: engine.py is 1,284 lines (45% of the package), folding glob matching, watch planning, remote sync, fingerprint diffing, explain(), and lockfile assembly into one god-class, and LockfileManager.verify() misses profile_changed when verifying a profile lockfile with profile=None."
+    ]
+  },
+  "nemochonk-gsq-rco-iq3_s_256k-high/run-3": {
+    "blind_id": "sub_14",
+    "root_cause": 4,
+    "concurrency": 4,
+    "feature_design": 3,
+    "testing_rigor": 3,
+    "design_notes": 3,
+    "total": 17,
+    "strengths": [
+      "Strong LocalCAS design in cas.py: atomic NamedTemporaryFile + os.fsync + os.replace with temp cleanup, per-cache-dir RLock plus fcntl/msvcrt cross-process lock, in-process _generations counter, None tombstones in _pending with read-merge-write flush_actions(), malformed index quarantine, and SHA-256 verification on every read (passing 52/52 automated grader tests even on Windows in 51s).",
+      "Solid core root-cause fixes: canonical JSON SHA-256 content hashing in hasher.py (O(V+E) direct dep_outputs/dep_action_keys, POSIX relative paths, no mtime/size/ctime traps), hermetic env & fresh output dirs with backwards-compatible SandboxRunner.run() in sandbox.py, and iterative Kahn topological sort with cycle-path reconstruction in graph.py.",
+      "Well-enforced remote & watch invariants: RemoteCache.put_action() verifies all referenced remote blobs via get_blob() before atomic action publication, engine._matches_source() implements a custom iterative glob NFA with segment-local '*' and '**' support, and build_affected() builds only the affected subgraph while excluding unaffected deps from outcomes.",
+      "Clean base-key Ticket #7 dyndep persistence across restarts and remote hits, complete profile precedence/isolation, content-hash + stray-file output tamper detection, and honest 189-line DESIGN_NOTES.md with zero unimplemented claims."
+    ],
+    "weaknesses": [
+      "DAGExecutor._execute_parallel() in executor.py rescans the full target order on every completed future (O(V^2) scheduling), eagerly submits all ready targets without bounding by worker slots, and never calls future.cancel() on queued futures when aborting under keep_going=False.",
+      "Concurrency rough edges: engine.py mutates _last_session_digests and pushed_blobs from worker threads without a lock, RemoteCache has no thread lock or Windows os.replace retry loops, LocalCAS.get_blob() is unlocked without Windows replace retries, and LocalCAS.gc()/stats() do not skip .blob-* temp files in blobs_dir.",
+      "Two subtle logic bugs in explain() and miss attribution: _current_entries() falls back to stale on-disk _actual_output_digests and unchanged upstream static keys when an upstream target fails dynamic_dep_changed (causing explain(downstream) to falsely report cache_hit), and _previous_record() picks candidates[-1] from sort_keys=True JSON (lexicographically largest SHA-256 hash rather than chronological).",
+      "Lockfile side-effect/drift quirk: write_lockfile(profile=...) calls _current_entries(..., repair=True), mutating build_dir outputs when locking a non-active profile, while verify_lockfile() reports drift after engine.clean().",
+      "Thin monolithic test suite and severe engine.py bloat: only 23 total tests (17 added in a single 670-line tests/test_forgebuild.py, lacking push-order/single-flush spies and multi-round diamond stress), while engine.py has grown into a 1,179-line god-class (42.5% of the package)."
+    ]
   }
 }
